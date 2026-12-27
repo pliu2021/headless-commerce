@@ -1,0 +1,7 @@
+import type {Metadata} from "next";
+import Link from "next/link";
+import {CheckoutView} from "@/components/checkout-view";
+export const metadata:Metadata={title:"Demo checkout",robots:{index:false,follow:false}};
+export default async function CheckoutPage({params}:{params:Promise<{brand:string}>}){
+ const {brand}=await params;return <section className="section-wrap commerce-page"><div className="page-intro"><p className="eyebrow">Guest checkout</p><h1>Make it yours.</h1><Link href={`/${brand}/cart`} className="text-link">Back to bag</Link></div><CheckoutView/></section>;
+}

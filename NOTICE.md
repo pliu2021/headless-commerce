@@ -1,0 +1,5 @@
+# Notices and provenance
+
+The original application and brand concept artwork in this repository is licensed under the root MIT license. ORVÉL and VEYRUN are fictional design studies; no trademark ownership or name availability is asserted. The product illustrations are original vector studies, not copied from the reference brand sites.
+
+The Medusa application scaffold in `apps/commerce` is adapted from [Medusa starter default](https://github.com/medusajs/medusa-starter-default/tree/9565d9d5487e470137c63824fe58c59a2098bde8). Its [upstream package metadata](https://github.com/medusajs/medusa-starter-default/blob/master/package.json) credits Medusa and declares MIT. Medusa core is used subject to [its upstream license](https://github.com/medusajs/medusa/blob/develop/LICENSE), including enterprise exclusions; no paid enterprise capability is enabled. Third-party dependencies and bundled native PostgreSQL/Chromium packages retain their upstream licenses and notices, and are not vendored here. See [architecture and license notes](docs/ARCHITECTURE.md).

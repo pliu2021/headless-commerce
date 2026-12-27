@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="Original Arc One speaker design study">
+ <defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f6f1e7"/><stop offset="1" stop-color="#bdb6a8"/></linearGradient>
+ <radialGradient id="light" cx=".35" cy=".2" r=".75"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="side" x1="0" x2="1" y2=".35"><stop stop-color="#45433f"/><stop offset=".45" stop-color="#252624"/><stop offset="1" stop-color="#101211"/></linearGradient>
+ <linearGradient id="front" x1="0" x2="1"><stop stop-color="#242624"/><stop offset=".25" stop-color="#55554e"/><stop offset=".8" stop-color="#2f312f"/><stop offset="1" stop-color="#151615"/></linearGradient>
+ <linearGradient id="metal" x1="0" x2="1" y2=".2"><stop stop-color="#b8b8ac"/><stop offset=".2" stop-color="#deddd3"/><stop offset=".55" stop-color="#8f9089"/><stop offset="1" stop-color="#666862"/></linearGradient>
+ <pattern id="grid" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 1.5h9M1.5 0v9" stroke="#babbb0" stroke-opacity=".16" stroke-width="1"/><circle cx="4.7" cy="4.7" r="1.5" fill="#121514" fill-opacity=".72"/></pattern>
+ <filter id="shadow"><feGaussianBlur stdDeviation="30"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+ </defs>
+ <path fill="url(#bg)" d="M0 0h1200v900H0z"/><path fill="url(#light)" d="M0 0h1200v900H0z"/>
+ <path d="M55 0v630M157 0v630M263 0v630M1010 0v630" stroke="#b6ae9e" stroke-opacity=".15" stroke-width="2"/>
+ <path d="M0 646 1200 615v285H0z" fill="#d2cabc"/><path d="m0 647 1200-32" stroke="#eee9dc" stroke-width="2"/>
+ <ellipse cx="648" cy="739" rx="342" ry="64" fill="#494338" opacity=".31" filter="url(#shadow)"/>
+ <path d="M336 193Q336 119 419 112h278q135 0 158 78l65 434q1 65-61 80l-380 18q-97 0-98-72z" fill="url(#side)"/>
+ <path d="M321 206q0-80 80-80h272q76 0 85 80l54 422q6 79-74 79H405q-86 0-84-83z" fill="url(#front)" stroke="#8e8d80" stroke-opacity=".65" stroke-width="1.7"/>
+ <path d="M335 219q0-78 77-78h249q67 0 76 78l55 401q6 70-67 70H418q-83 0-83-70z" fill="url(#grid)" opacity=".91"/>
+ <path d="M338 218q0-78 79-78h242" stroke="#fff" stroke-opacity=".22" fill="none" stroke-width="2.5"/>
+ <path d="M332 630q-9 85 81 87h327q73-3 72-78l99-16q0 72-67 82l-360 28q-151 0-152-103z" fill="url(#metal)"/>
+ <path d="M411 707h330q57-4 68-48" stroke="#eee" stroke-opacity=".45" fill="none" stroke-width="2"/>
+ <ellipse cx="624" cy="131" rx="39" ry="8" fill="#1e201e"/><ellipse cx="624" cy="129" rx="29" ry="4" fill="#777970" opacity=".7"/><circle cx="709" cy="681" r="2.8" fill="#e1dbc5"/>
+ <text x="362" y="674" font-size="12" letter-spacing="3.5" font-family="Arial,sans-serif" fill="#bab8ad" opacity=".9">ORVÉL</text>
+ <path d="M849 198l59 397" stroke="#e0e0d4" opacity=".08" stroke-width="5" filter="url(#soft)"/>
+ </svg>

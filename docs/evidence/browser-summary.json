@@ -1,0 +1,40 @@
+{
+  "browser": "Chromium 158.0.8127.0 (npm-packaged fallback)",
+  "engine": "Playwright 1.66.1, actual Medusa v2, native PostgreSQL 17.12",
+  "dependencyLock": "final targeted AJV/semver mitigation lock",
+  "stats": {
+    "startTime": "2026-12-27T12:44:52.912Z",
+    "duration": 41947.21,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "title": "ORVÉL desktop: managed variant, quantity, removal, brand-isolated cart, system payment and real Admin order",
+      "status": "passed",
+      "duration_ms": 15154
+    },
+    {
+      "title": "VEYRUN mobile: second brand uses same real commerce flow",
+      "status": "passed",
+      "duration_ms": 9247
+    },
+    {
+      "title": "Basic security: admin auth, origin check, method whitelist, no session tampering",
+      "status": "passed",
+      "duration_ms": 612
+    },
+    {
+      "title": "orvel: responsive layout, semantic server HTML, schema, basic accessibility and timing",
+      "status": "passed",
+      "duration_ms": 7711
+    },
+    {
+      "title": "veyrun: responsive layout, semantic server HTML, schema, basic accessibility and timing",
+      "status": "passed",
+      "duration_ms": 7968
+    }
+  ]
+}

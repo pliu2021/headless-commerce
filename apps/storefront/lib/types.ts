@@ -1,0 +1,9 @@
+export type Price = { calculated_amount?: number | null; original_amount?: number | null; currency_code?: string | null };
+export type Variant = { id:string; title?:string; sku?:string|null; manage_inventory?:boolean; allow_backorder?:boolean; inventory_quantity?:number|null; calculated_price?:Price|null; options?:{value:string}[] };
+export type Product = { id:string; title:string; handle:string; description?:string|null; subtitle?:string|null; thumbnail?:string|null; metadata?:Record<string,unknown>; variants?:Variant[] };
+export type Region = { id:string; name:string; currency_code:string; countries?:{iso_2:string; display_name?:string}[] };
+export type Address = { first_name:string; last_name:string; address_1:string; address_2?:string; city:string; postal_code:string; country_code:string; phone?:string; company?:string; province?:string };
+export type LineItem = { id:string; title:string; product_title?:string; product_handle?:string; variant_title?:string; variant_id?:string; quantity:number; unit_price:number; total?:number; subtotal?:number; thumbnail?:string|null; product?:{handle:string} };
+export type Cart = { id:string; currency_code:string; region_id?:string; items?:LineItem[]; subtotal?:number; item_subtotal?:number; shipping_total?:number; tax_total?:number; discount_total?:number; total?:number; email?:string|null; shipping_address?:Address|null; shipping_methods?:{id:string;name?:string;shipping_option_id?:string;amount:number}[]; payment_collection?:{id:string;payment_sessions?:{provider_id:string;status:string}[]}|null; completed_at?:string|null };
+export type ShippingOption = { id:string; name:string; amount?:number; price_type?:string; service_zone_id?:string; calculated_price?:{calculated_amount:number} };
+export type Order = { id:string; display_id?:number; currency_code:string; total?:number; status?:string; items?:LineItem[] };

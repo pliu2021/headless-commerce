@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/.next
+**/.medusa
+**/.env
+**/.env.*
+!**/.env.example
+**/runtime/data
+**/test-results
+**/playwright-report
+**/coverage
+**/.cache
+**/*.log
+docs/evidence

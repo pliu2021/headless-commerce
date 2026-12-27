@@ -38,3 +38,6 @@ apps/commerce-runtime/
 .DS_Store
 .vscode/
 .idea/
+
+# Local raw screenshot evidence; publish compressed previews instead.
+docs/evidence/*.png

@@ -1,0 +1,41 @@
+{
+  "backendBefore": {
+    "info": 0,
+    "low": 0,
+    "moderate": 5,
+    "high": 1,
+    "critical": 0,
+    "total": 6
+  },
+  "backendAfter": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 1,
+    "critical": 0,
+    "total": 1
+  },
+  "storefront": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "remediation": {
+    "ajv": "8.20.0",
+    "semver": "7.8.6",
+    "scope": "@rushstack/node-core-library targeted same-major overrides (outside upstream narrow minor pins); verified fresh npm ci, tsc, migration, seed and 25 real backend checks"
+  },
+  "remaining": [
+    {
+      "name": "tar",
+      "severity": "high",
+      "range": "<=8.0.1",
+      "dependency": "@medusajs/bundler → @vercel/nft → @mapbox/node-pre-gyp → tar",
+      "upstream": "https://github.com/mapbox/node-pre-gyp/releases/tag/v3.0.0",
+      "decision": "Production blocker; upstream 2.x expects tar v7, tar v8 API incompatible with old packaging paths. Do not force major override. Await supported upstream update and rerun audit."
+    }
+  ]
+}

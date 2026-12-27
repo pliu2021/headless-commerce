@@ -1,0 +1,51 @@
+name: Demo commerce integration
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - name: Install browser verification dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Boot real Docker Compose demo
+        run: bash scripts/demo-compose.sh
+      - name: Browser commerce, accessibility and HTML checks
+        run: npm run test:e2e
+      - name: Backend Admin and Store lifecycle checks
+        run: |
+          set -a; source .env; set +a
+          mkdir -p docs/evidence/ci-backend
+          export DEMO_SEED_LOG="$PWD/.runtime/compose-seed.log"
+          export TEST_EVIDENCE_FILE="$PWD/docs/evidence/ci-backend/store.json"
+          export ADMIN_TEST_EVIDENCE_FILE="$PWD/docs/evidence/ci-backend/admin.json"
+          export CANCEL_TEST_EVIDENCE_FILE="$PWD/docs/evidence/ci-backend/cancel.json"
+          node apps/commerce/scripts/test-store.mjs
+          node apps/commerce/scripts/test-admin-order.mjs
+          node apps/commerce/scripts/test-cancel-order.mjs
+      - name: Summarize browser test statuses (no traces or session data)
+        if: always()
+        run: |
+          node scripts/summarize-browser-tests.mjs test-results/results.json docs/evidence/ci-browser-summary.json
+      - name: Upload sanitized verification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-verification
+          path: docs/evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Stop demo without publishing ports externally
+        if: always()
+        run: docker compose down

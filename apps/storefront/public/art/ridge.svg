@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#b7b7a3"/><stop offset="1" stop-color="#747e69"/></linearGradient><linearGradient id="body" x2="1"><stop stop-color="#333c2f"/><stop offset=".25" stop-color="#616b50"/><stop offset=".52" stop-color="#788365"/><stop offset="1" stop-color="#343e2f"/></linearGradient><linearGradient id="cap" x2="1"><stop stop-color="#191f1a"/><stop offset=".45" stop-color="#535a4d"/><stop offset="1" stop-color="#171e18"/></linearGradient><pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".6" fill="#dddcc4" opacity=".2"/><circle cx="5" cy="5" r=".45" fill="#151a14" opacity=".25"/></pattern><filter id="shadow"><feGaussianBlur stdDeviation="18"/></filter></defs>
+<path fill="url(#bg)" d="M0 0h1200v900H0z"/><path d="M0 674 153 624l205 81 169-53 251 37 237-78 185 81v208H0z" fill="#555e4e"/><ellipse cx="638" cy="774" rx="247" ry="57" fill="#242d23" opacity=".52" filter="url(#shadow)"/>
+<g transform="rotate(-15 600 450)">
+<path d="M521 168q0-71 77-71t77 71" fill="none" stroke="#272e25" stroke-width="25" stroke-linecap="round"/><path d="M521 165q6-57 77-57t77 57" fill="none" stroke="#697164" stroke-opacity=".55" stroke-width="3"/>
+<path d="M495 208h211v110q38 34 38 91v283q0 66-66 66H523q-66 0-66-66V409q0-54 38-91z" fill="url(#body)" stroke="#313b2e" stroke-width="3"/>
+<path d="M495 208h211v110q38 34 38 91v283q0 66-66 66H523q-66 0-66-66V409q0-54 38-91z" fill="url(#grain)"/>
+<path d="M490 179q0-15 17-15h187q17 0 17 15v126q0 14-17 14H507q-17 0-17-14z" fill="url(#cap)" stroke="#6f7464" stroke-width="2"/>
+<g stroke="#141a15" stroke-width="3" opacity=".55"><path d="M507 177v124M526 177v124M545 177v124M564 177v124M583 177v124M602 177v124M621 177v124M640 177v124M659 177v124M678 177v124M697 177v124"/></g>
+<path d="M466 700q2 57 60 57h150q51 0 60-57" fill="#303c2f"/><path d="M501 363q-18 25-18 65v252" fill="none" stroke="#c3c7ac" stroke-opacity=".27" stroke-width="4"/>
+<text transform="translate(555 530) rotate(-90)" fill="#d8d9c0" font-weight="bold" letter-spacing="5" font-family="Arial" font-size="24">VEYRUN.</text><path d="M628 626v-45" stroke="#ce834b" stroke-width="5" stroke-linecap="round"/>
+</g></svg>

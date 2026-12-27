@@ -1,0 +1,68 @@
+name: headless-commerce
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/demo-compose.sh first}
+      POSTGRES_DB: commerce
+    volumes:
+      - postgres_demo:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d commerce"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: "no"
+  commerce:
+    build:
+      context: .
+      dockerfile: docker/commerce.Dockerfile
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@database:5432/commerce?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET:?Run scripts/demo-compose.sh first}
+      COOKIE_SECRET: ${COOKIE_SECRET:?Run scripts/demo-compose.sh first}
+      STORE_CORS: http://localhost:3000,http://127.0.0.1:3000
+      ADMIN_CORS: http://localhost:9000,http://127.0.0.1:9000
+      AUTH_CORS: http://localhost:9000,http://127.0.0.1:9000,http://localhost:3000,http://127.0.0.1:3000
+      MEDUSA_DISABLE_TELEMETRY: "true"
+    ports:
+      - "127.0.0.1:9000:9000"
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 36
+    restart: "no"
+  storefront:
+    build:
+      context: .
+      dockerfile: docker/storefront.Dockerfile
+    environment:
+      MEDUSA_BACKEND_URL: http://commerce:9000
+      MEDUSA_PUBLISHABLE_KEY_ORVEL: ${MEDUSA_PUBLISHABLE_KEY_ORVEL:-}
+      MEDUSA_PUBLISHABLE_KEY_VEYRUN: ${MEDUSA_PUBLISHABLE_KEY_VEYRUN:-}
+      MEDUSA_REGION_ID: ${MEDUSA_REGION_ID:-}
+      MEDUSA_SALES_CHANNEL_ID_ORVEL: ${MEDUSA_SALES_CHANNEL_ID_ORVEL:-}
+      MEDUSA_SALES_CHANNEL_ID_VEYRUN: ${MEDUSA_SALES_CHANNEL_ID_VEYRUN:-}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      NEXT_TELEMETRY_DISABLED: "1"
+      STOREFRONT_SESSION_SECRET: ${STOREFRONT_SESSION_SECRET:?Run scripts/demo-compose.sh first}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      commerce:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/orvel').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+    restart: "no"
+
+volumes:
+  postgres_demo:

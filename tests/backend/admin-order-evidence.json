@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "name": "orvel mock payment capture",
+      "passed": true,
+      "order_id": "order_01MAVR9NYDW4FAV1PW2ES8G243",
+      "payment_status": "captured",
+      "provider": "pp_system_default"
+    },
+    {
+      "name": "orvel manual order fulfillment & stock decrement",
+      "passed": true,
+      "order_id": "order_01MAVR9NYDW4FAV1PW2ES8G243",
+      "fulfillment_status": "fulfilled",
+      "stocked_before": 20,
+      "stocked_after": 19,
+      "reserved_before": 1,
+      "reserved_after": 0
+    },
+    {
+      "name": "veyrun mock payment capture",
+      "passed": true,
+      "order_id": "order_01MAVR9S28B4SNPAGXA8T60N3T",
+      "payment_status": "captured",
+      "provider": "pp_system_default"
+    },
+    {
+      "name": "veyrun manual order fulfillment & stock decrement",
+      "passed": true,
+      "order_id": "order_01MAVR9S28B4SNPAGXA8T60N3T",
+      "fulfillment_status": "fulfilled",
+      "stocked_before": 20,
+      "stocked_after": 19,
+      "reserved_before": 1,
+      "reserved_after": 0
+    }
+  ],
+  "backend": "http://127.0.0.1:9004"
+}

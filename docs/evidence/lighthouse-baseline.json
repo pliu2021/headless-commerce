@@ -1,0 +1,7 @@
+{
+  "run": "first successful complete browser regression (before targeted AJV/semver lock update)",
+  "environment": "local mobile simulated Lighthouse, native PostgreSQL/Medusa/standalone Next, Chromium 158",
+  "orvel": {"performance": 100, "accessibility": 100, "best-practices": 100, "seo": 69, "LCP": "0.8 s", "CLS": "0", "TBT": "70 ms"},
+  "veyrun": {"performance": 99, "accessibility": 100, "best-practices": 100, "seo": 69, "LCP": "0.8 s", "CLS": "0", "TBT": "150 ms"},
+  "note": "The subsequent final-lock run is recorded separately; cloud lab timings fluctuate under shared workloads. No field or external internet performance claimed."
+}

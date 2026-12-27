@@ -1,0 +1,13 @@
+{
+  "name": "commerce-native-development-runtime",
+  "version": "0.1.0",
+  "description": "Optional native PostgreSQL harness for Docker-free development",
+  "scripts": {
+    "start": "node pg.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
+  },
+  "private": true
+}

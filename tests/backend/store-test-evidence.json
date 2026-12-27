@@ -1,0 +1,158 @@
+{
+  "backend": "http://127.0.0.1:9004",
+  "engine": "Medusa v2",
+  "region_id": "reg_01MAVR91M0EVW8GYZ35N0TJ41G",
+  "checks": [
+    {
+      "name": "backend health",
+      "passed": true
+    },
+    {
+      "name": "admin synthetic login",
+      "passed": true
+    },
+    {
+      "name": "orvel actual catalog and sales-channel isolation",
+      "passed": true,
+      "products": [
+        {
+          "handle": "orvel-arc-one",
+          "variants": 2,
+          "price": 349
+        },
+        {
+          "handle": "orvel-halo-headphones",
+          "variants": 2,
+          "price": 199
+        },
+        {
+          "handle": "orvel-form-dock",
+          "variants": 2,
+          "price": 89
+        }
+      ]
+    },
+    {
+      "name": "veyrun actual catalog and sales-channel isolation",
+      "passed": true,
+      "products": [
+        {
+          "handle": "veyrun-traverse-28",
+          "variants": 2,
+          "price": 169
+        },
+        {
+          "handle": "veyrun-meridian-shell",
+          "variants": 2,
+          "price": 259
+        },
+        {
+          "handle": "veyrun-ridge-flask",
+          "variants": 2,
+          "price": 45
+        }
+      ]
+    },
+    {
+      "name": "admin product edit and restore",
+      "passed": true,
+      "id": "prod_01MAVR92SDYBP3D9CE1QPGN392"
+    },
+    {
+      "name": "orvel inventory queried",
+      "passed": true,
+      "sku": "ORVEL-ARC-ONE-GRAPHITE",
+      "stocked": 20,
+      "reserved": 0
+    },
+    {
+      "name": "orvel inventory administrative adjustment restored",
+      "passed": true
+    },
+    {
+      "name": "orvel cart add/update and managed-stock rejection",
+      "passed": true,
+      "cart_id": "cart_01MAVR9KM49AG8RB33AJMRHF8F"
+    },
+    {
+      "name": "orvel guest checkout address & actual shipping option",
+      "passed": true,
+      "price": 8
+    },
+    {
+      "name": "orvel system-only simulated payment and order creation",
+      "passed": true,
+      "order_id": "order_01MAVR9NYDW4FAV1PW2ES8G243",
+      "display_id": 1,
+      "total": 357,
+      "payment_provider": "pp_system_default"
+    },
+    {
+      "name": "orvel admin order retrieval",
+      "passed": true,
+      "status": "pending",
+      "payment_status": "authorized",
+      "fulfillment_status": "not_fulfilled"
+    },
+    {
+      "name": "orvel order reserved managed inventory",
+      "passed": true,
+      "reserved_before": 0,
+      "reserved_after": 1
+    },
+    {
+      "name": "veyrun inventory queried",
+      "passed": true,
+      "sku": "VEYRUN-TRAVERSE-28-MOSS",
+      "stocked": 20,
+      "reserved": 0
+    },
+    {
+      "name": "veyrun inventory administrative adjustment restored",
+      "passed": true
+    },
+    {
+      "name": "veyrun cart add/update and managed-stock rejection",
+      "passed": true,
+      "cart_id": "cart_01MAVR9PF8DFA7NVTHTPCAKBDQ"
+    },
+    {
+      "name": "veyrun guest checkout address & actual shipping option",
+      "passed": true,
+      "price": 8
+    },
+    {
+      "name": "veyrun system-only simulated payment and order creation",
+      "passed": true,
+      "order_id": "order_01MAVR9S28B4SNPAGXA8T60N3T",
+      "display_id": 2,
+      "total": 177,
+      "payment_provider": "pp_system_default"
+    },
+    {
+      "name": "veyrun admin order retrieval",
+      "passed": true,
+      "status": "pending",
+      "payment_status": "authorized",
+      "fulfillment_status": "not_fulfilled"
+    },
+    {
+      "name": "veyrun order reserved managed inventory",
+      "passed": true,
+      "reserved_before": 0,
+      "reserved_after": 1
+    }
+  ],
+  "orders": [
+    {
+      "brand": "orvel",
+      "id": "order_01MAVR9NYDW4FAV1PW2ES8G243",
+      "display_id": 1
+    },
+    {
+      "brand": "veyrun",
+      "id": "order_01MAVR9S28B4SNPAGXA8T60N3T",
+      "display_id": 2
+    }
+  ]
+}

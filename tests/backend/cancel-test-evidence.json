@@ -1,0 +1,25 @@
+{
+  "backend": "http://127.0.0.1:9004",
+  "checks": [
+    {
+      "name": "separate synthetic authorized order and reservation",
+      "passed": true,
+      "order_id": "order_01MAVR9WCJ0KY3W11MTA734CWX",
+      "payment_status": "authorized",
+      "reserved_before": 0,
+      "reserved_after": 1
+    },
+    {
+      "name": "admin cancel releases reservation and preserves stock",
+      "passed": true,
+      "order_id": "order_01MAVR9WCJ0KY3W11MTA734CWX",
+      "status": "canceled",
+      "payment_status": "canceled",
+      "system_payment_canceled": true,
+      "reserved_before": 1,
+      "reserved_after": 0,
+      "stocked_before": 20,
+      "stocked_after": 20
+    }
+  ]
+}
