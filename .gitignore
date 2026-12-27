@@ -1,0 +1,40 @@
+# Dependencies/build
+node_modules/
+.next/
+.medusa/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+.turbo/
+.cache/
+.pnpm-store/
+npm-debug.log*
+*.log
+# Secrets/local configuration; explicit examples can be committed.
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+# Local databases and runtime
+.pgdata/
+pgdata/
+postgres-data/
+data/
+uploads/
+.runtime/
+apps/commerce-runtime/
+**/embedded-postgres-data/
+**/postgresql.log
+*.sqlite
+*.db
+# OS/editor
+.DS_Store
+.vscode/
+.idea/
