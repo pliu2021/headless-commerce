@@ -17,6 +17,7 @@ jobs:
           node-version: '22.22.0'
       - name: Install browser verification dependencies
         run: |
+          npm install -g npm@11.21.3 --no-audit --no-fund
           npm ci
           npx playwright install --with-deps chromium
       - name: Boot real Docker Compose demo

@@ -4,7 +4,7 @@ This repository contains two fictional brands and a real commerce engine. No rea
 
 ## Standard: Docker Compose
 
-Requirements: a local Docker Engine with Compose v2 plugin, Node >=22.22.0 for the setup helper, sufficient disk for dependency builds, free ports 3000/9000. The Docker-free cloud environment lacks the Docker daemon; Compose validation is tracked separately in CI. Do not misread a successful native run as a Compose execution.
+Requirements: a local Docker Engine with Compose v2 plugin, Node >=22.22.0 for the setup helper, npm 11.21.3 (the image explicitly pins this package manager), sufficient disk for dependency builds, free ports 3000/9000. The Docker-free cloud environment lacks the Docker daemon; Compose validation is tracked separately in CI. Do not misread a successful native run as a Compose execution.
 
 ```bash
 git clone https://github.com/pliu2021/headless-commerce.git
