@@ -1,4 +1,4 @@
-import {test,expect,type Page,type APIRequestContext} from "@playwright/test";
+import {test,expect,type Page,type APIRequestContext,type Response,type ConsoleMessage} from "@playwright/test";
 import {existsSync,readFileSync} from "node:fs";
 
 const mock=process.env.PAYPAL_SANDBOX_MODE==="mock";
@@ -69,6 +69,45 @@ async function start(page:Page,brand:string){
  await expect(page.getByTestId("mock-paypal-cancel")).toBeVisible();
  return token!;
 }
+async function followMockCallback(page:Page,brand:string,kind:"return"|"cancel",token:string){
+ const path=`/${brand}/checkout/paypal/${kind}`;
+ const observations:string[]=[];
+ let formCspBlocked=false;
+ // Do not log full URLs, query strings, provider IDs, or console messages.
+ // The sanitized navigation evidence will distinguish route failures from CSP.
+ const watch=(response:Response)=>{
+  if(!response.request().isNavigationRequest())return;
+  try{
+   const url=new URL(response.url());
+   const label=url.origin===mockOrigin&&url.pathname==="/approve"?"mock /approve"
+    :url.origin===origin&&url.pathname===path?`storefront ${path}`
+    :url.origin===origin?"storefront other route":"other origin/route";
+   observations.push(`${response.request().method()} ${label} HTTP ${response.status()}`);
+  }catch{observations.push("unrecognized navigation");}
+ };
+ const watchConsole=(message:ConsoleMessage)=>{
+  if(/form-action/i.test(message.text())&&/content security policy|violat|refus/i.test(message.text()))formCspBlocked=true;
+ };
+ page.on("response",watch);
+ page.on("console",watchConsole);
+ try{
+  const callback=page.waitForResponse(response=>{
+   if(!response.request().isNavigationRequest()||response.request().method()!=="GET")return false;
+   const url=new URL(response.url());
+   return url.origin===origin&&url.pathname===path;
+  },{timeout:20_000}).catch(()=>undefined);
+  await page.getByTestId(kind==="return"?"mock-paypal-approve":"mock-paypal-cancel").click();
+  const response=await callback;
+  expect(Boolean(response),`Expected storefront callback GET ${path}; navigation: ${observations.join("; ")||"none"}; CSP form-action blocked: ${formCspBlocked}`).toBeTruthy();
+  if(!response)throw Error("No browser callback navigation observed");
+  expect(response.status(),`Callback GET ${path}`).toBe(200);
+  const url=new URL(response.url());
+  expect(url.searchParams.getAll("token").length===1&&url.searchParams.get("token")===token,"Callback token matches initiated local approval").toBeTruthy();
+ }finally{
+  page.off("response",watch);
+  page.off("console",watchConsole);
+ }
+}
 async function assertAdminOrder(request:APIRequestContext,orderId:string,total:number){
  const auth=await request.post(backend+"/auth/user/emailpass",{data:{email:value("MEDUSA_DEMO_ADMIN_EMAIL","demo-admin@example.invalid"),password:value("MEDUSA_DEMO_ADMIN_PASSWORD","Demo-Only-Not-Production-2026!")}});
  expect(auth.ok(),"synthetic Admin authentication").toBeTruthy();
@@ -107,7 +146,7 @@ test("PayPal local approval creates an actual authorized Medusa order; rejects b
  expect(badToken.status()).toBe(409);
  const injected=await post(page,"orvel",{action:"paypal-complete",token,amount:0.01});
  expect(injected.status()).toBe(400);
- await page.getByTestId("mock-paypal-approve").click();
+ await followMockCallback(page,"orvel","return",token);
  await expect(page.getByTestId("order-confirmation")).toBeVisible({timeout:60_000});
  await expect(page.getByText("No money was charged, and nothing will be shipped.")).toBeVisible();
  const id=(await page.getByTestId("order-id").innerText()).trim();
@@ -119,7 +158,7 @@ test("PayPal local approval creates an actual authorized Medusa order; rejects b
 test("PayPal local cancel on the second brand preserves the bag and rejects callback replay",async({page})=>{
  await prepare(page,"veyrun","veyrun-traverse-28");
  const token=await start(page,"veyrun");
- await page.getByTestId("mock-paypal-cancel").click();
+ await followMockCallback(page,"veyrun","cancel",token);
  await expect(page.getByTestId("paypal-result")).toHaveAttribute("data-state","done");
  await expect(page.getByRole("heading",{name:"Test payment canceled."})).toBeVisible();
  await expect(page.getByTestId("order-confirmation")).toHaveCount(0);

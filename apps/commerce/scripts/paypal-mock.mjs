@@ -43,7 +43,7 @@ const server=createServer(async(req,res)=>{
     const order=orders.get(form.get('token'))
     if(!order)return json(res,404,{message:'Synthetic order not found'})
     if(method==='GET'){
-      res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",'referrer-policy':'no-referrer'})
+      res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','content-security-policy':`default-src 'none'; style-src 'unsafe-inline'; form-action 'self' ${origin}; base-uri 'none'; frame-ancestors 'none'`,'referrer-policy':'no-referrer'})
       return res.end(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Local PayPal API simulator</title><style>body{font:18px system-ui;max-width:34rem;margin:5rem auto;padding:1rem;background:#f1f5f9;color:#14213d}button{padding:1rem;margin:.5rem;border-radius:.5rem;font:inherit}strong{color:#7a3110}</style><h1>Local PayPal API simulator</h1><p><strong>NOT PAYPAL. No real money, account or payment details.</strong></p><p>Simulated authorization: EUR ${order.purchase_units[0].amount.value}</p><form method="POST" action="/approve"><input type="hidden" name="token" value="${order.id}"><button name="action" value="approve" data-testid="mock-paypal-approve">Approve simulated payment</button><button name="action" value="cancel" data-testid="mock-paypal-cancel">Cancel simulation</button></form></html>`)
     }
     if(!['CREATED','PAYER_ACTION_REQUIRED','APPROVED'].includes(order.status))return fail(res)

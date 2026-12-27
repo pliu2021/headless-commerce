@@ -16,7 +16,8 @@ From this repository root:
 
 ```bash
 # Linux fallback uses genuine PostgreSQL, Medusa and actual standalone Next.
-# If Chromium isn't installed: npx playwright install chromium
+# If Chromium isn't installed:
+PLAYWRIGHT_BROWSERS_PATH="$PWD/.runtime/cache/ms-playwright" npx playwright install chromium
 bash scripts/demo-native.sh --paypal-test
 ```
 
