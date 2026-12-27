@@ -1,0 +1,32 @@
+{
+  "stats": {
+    "startTime": "2026-12-27T15:55:04.769Z",
+    "duration": 16056.645000000002,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "title": "LISERELLE: original design, actual price, separate personalized cart lines, edit, tamper rejection",
+      "status": "passed",
+      "duration_ms": 7466
+    },
+    {
+      "title": "PayPal local approval creates an actual authorized Medusa order; rejects brand, amount and forged token tampering",
+      "status": "passed",
+      "duration_ms": 2680
+    },
+    {
+      "title": "PayPal local cancel on the second brand preserves the bag and rejects callback replay",
+      "status": "passed",
+      "duration_ms": 2379
+    },
+    {
+      "title": "Unapproved PayPal order cannot complete by visiting a return URL directly",
+      "status": "passed",
+      "duration_ms": 2693
+    }
+  ]
+}

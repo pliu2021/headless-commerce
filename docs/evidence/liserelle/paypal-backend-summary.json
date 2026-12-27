@@ -1,0 +1,108 @@
+{
+  "mode": "LOCAL API SIMULATOR (not PayPal sandbox)",
+  "checks": [
+    {
+      "name": "local mock is explicitly non-PayPal and loopback",
+      "passed": true
+    },
+    {
+      "name": "real Medusa registered opt-in PayPal provider alongside system provider",
+      "passed": true
+    },
+    {
+      "name": "untrusted client amount/currency/order/session ignored",
+      "passed": true,
+      "amount": 97,
+      "currency": "EUR"
+    },
+    {
+      "name": "raw Store API rejects brand differing from actual cart sales channel",
+      "passed": true
+    },
+    {
+      "name": "unapproved cart cannot create a paid order",
+      "passed": true
+    },
+    {
+      "name": "reject remote amount mismatch before authorization",
+      "passed": true
+    },
+    {
+      "name": "reject remote currency mismatch before authorization",
+      "passed": true
+    },
+    {
+      "name": "reject remote session mismatch before authorization",
+      "passed": true
+    },
+    {
+      "name": "buyer cancellation does not create authorization or order",
+      "passed": true
+    },
+    {
+      "name": "orvel real order after mock authorization, exact total and no fulfillment",
+      "passed": true,
+      "order_id": "order_01MAW3CSB0JBSFA8FXMQE1B7QG",
+      "total": 97,
+      "payment_status": "authorized"
+    },
+    {
+      "name": "orvel repeated order completion idempotent",
+      "passed": true
+    },
+    {
+      "name": "unauthenticated or partial capture rejected",
+      "passed": true
+    },
+    {
+      "name": "admin full simulated capture exact amount",
+      "passed": true,
+      "order_id": "order_01MAW3CSB0JBSFA8FXMQE1B7QG",
+      "payment_status": "captured"
+    },
+    {
+      "name": "capture retry cannot duplicate simulated charge",
+      "passed": true
+    },
+    {
+      "name": "admin partial refund reflected in order and mock capture",
+      "passed": true,
+      "refund_amount": 10,
+      "payment_status": "partially_refunded"
+    },
+    {
+      "name": "same refund idempotency key cannot refund twice",
+      "passed": true
+    },
+    {
+      "name": "remaining refund produces fully refunded order",
+      "passed": true,
+      "payment_status": "refunded",
+      "total": 97
+    },
+    {
+      "name": "veyrun real order after mock authorization, exact total and no fulfillment",
+      "passed": true,
+      "order_id": "order_01MAW3CTN5J0EZQ6GWMPD5WS4F",
+      "total": 53,
+      "payment_status": "authorized"
+    },
+    {
+      "name": "veyrun repeated order completion idempotent",
+      "passed": true
+    },
+    {
+      "name": "admin order cancellation voids actual simulated authorization",
+      "passed": true,
+      "order_id": "order_01MAW3CTN5J0EZQ6GWMPD5WS4F",
+      "status": "canceled"
+    },
+    {
+      "name": "forged webhook refused: mock cannot validate actual PayPal signature",
+      "passed": true
+    }
+  ],
+  "actualBackend": "Medusa 2.25.5 with PostgreSQL",
+  "no_real_payment": true,
+  "verified_real_webhook": false
+}

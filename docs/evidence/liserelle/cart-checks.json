@@ -1,0 +1,10 @@
+{
+  "test_only": true,
+  "price": 32.9,
+  "thread_options": 26,
+  "confirmed_fabrics": 1,
+  "distinct_cart_lines": 2,
+  "edit_persisted": true,
+  "raw_tampering_denied": true,
+  "mobile_no_overflow": true
+}
