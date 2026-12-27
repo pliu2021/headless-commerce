@@ -43,6 +43,9 @@ services:
       context: .
       dockerfile: docker/storefront.Dockerfile
     environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
       MEDUSA_BACKEND_URL: http://commerce:9000
       MEDUSA_PUBLISHABLE_KEY_ORVEL: ${MEDUSA_PUBLISHABLE_KEY_ORVEL:-}
       MEDUSA_PUBLISHABLE_KEY_VEYRUN: ${MEDUSA_PUBLISHABLE_KEY_VEYRUN:-}
@@ -58,7 +61,7 @@ services:
       commerce:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/orvel').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 5s
       timeout: 5s
       retries: 36

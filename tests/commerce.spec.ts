@@ -29,14 +29,36 @@ async function expectAdminOrder(request:APIRequestContext, id:string) {
   expect(order.payment_collections?.flatMap((c:{payments?:{provider_id:string}[]})=>c.payments||[]).some((p:{provider_id:string})=>p.provider_id==="pp_system_default")).toBeTruthy();
   return {id:order.id,display_id:order.display_id,status:order.status,payment_status:order.payment_status,fulfillment_status:order.fulfillment_status,system_payment:true};
 }
+const safeCodes=["invalid_request","forbidden","not_found","cart_conflict","payload_too_large","rate_limited","service_unavailable","commerce_rejected","unknown_brand","json_required","origin_mismatch","invalid_origin","session_configuration"];
+function waitForCommerce(page:Page,brand:string,action:string){
+  return page.waitForResponse(response=>{
+    if(!response.url().endsWith(`/api/${brand}/commerce`)||response.request().method()!=="POST")return false;
+    try{return response.request().postDataJSON().action===action;}catch{return false;}
+  },{timeout:20_000}).catch(()=>null);
+}
+async function assertCommerce(response:Awaited<ReturnType<typeof waitForCommerce>>,action:string){
+  expect(response,`The browser must issue its real ${action} POST`).not.toBeNull();
+  if(!response)throw new Error(`No ${action} POST observed`);
+  const result=await response.json().catch(()=>({}));
+  // Do not leak request bodies, cookie IDs, response messages, or session data into CI.
+  const code=safeCodes.includes(result?.diagnostic_code)?result.diagnostic_code:"unclassified";
+  expect(response.ok(),`Cart ${action} HTTP ${response.status()} / ${code}`).toBeTruthy();
+}
 async function add(page:Page,brand:string,handle:string, name:string) {
+  const initialized=waitForCommerce(page,brand,"get");
   await page.goto(`/${brand}/products/${handle}`);
   await expect(page.getByRole("heading",{level:1,name})).toBeVisible();
   await expect(page.getByTestId("detail-price")).toBeVisible();
   await expect(page.getByTestId("variant-option")).toHaveCount(2);
+  await assertCommerce(await initialized,"get");
+  // A server-rendered button must not be usable before the client's actual cart session GET.
+  await expect(page.getByTestId("product-purchase"),"Client session must initialize successfully before any click").toHaveAttribute("data-cart-state","ready");
   await page.getByTestId("variant-option").last().check();
   await expect(page.getByTestId("add-to-cart")).toBeEnabled();
+  // Require the real browser request, not just an optimistic DOM message.
+  const posted=waitForCommerce(page,brand,"add");
   await page.getByTestId("add-to-cart").click();
+  await assertCommerce(await posted,"add");
   await expect(page.getByText("Added to your bag.")).toBeVisible();
   await page.goto(`/${brand}/cart`);
   await expect(page.getByTestId("cart-item").filter({hasText:name})).toBeVisible();

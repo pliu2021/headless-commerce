@@ -6,6 +6,16 @@ import type { Address, Cart } from "@/lib/types";
 import {makeSession,readSession,signingSecret} from "@/lib/session";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+function diagnostic(status:number):string {
+  if(status===400)return "invalid_request";
+  if(status===403)return "forbidden";
+  if(status===404)return "not_found";
+  if(status===409)return "cart_conflict";
+  if(status===413)return "payload_too_large";
+  if(status===429)return "rate_limited";
+  if(status>=500)return "service_unavailable";
+  return "commerce_rejected";
+}
 const idOk=(v:unknown):v is string=>typeof v==="string"&&/^[a-zA-Z0-9_-]{1,150}$/.test(v);
 function value(v:unknown,max=120):string { if(typeof v!=="string"||!v.trim()||v.trim().length>max)throw new CommerceError(400,"Please provide all required checkout fields.");return v.trim();}
 function address(data:Record<string,unknown>):Address{
@@ -14,20 +24,20 @@ function address(data:Record<string,unknown>):Address{
 }
 export async function POST(req:NextRequest,{params}:{params:Promise<{brand:string}>}){
   const {brand}=await params;
-  if(!isBrandSlug(brand))return NextResponse.json({error:"Unknown brand."},{status:404});
+  if(!isBrandSlug(brand))return NextResponse.json({error:"Unknown brand.",diagnostic_code:"unknown_brand"},{status:404});
   const slug=brand;
   // JSON-only, same-origin mutation surface; cart and order IDs live in HttpOnly brand-scoped cookies.
   const content=req.headers.get("content-type")||"";
-  if(!content.startsWith("application/json"))return NextResponse.json({error:"JSON required."},{status:415});
+  if(!content.startsWith("application/json"))return NextResponse.json({error:"JSON required.",diagnostic_code:"json_required"},{status:415});
   const origin=req.headers.get("origin");
   const expectedHost=req.headers.get("x-forwarded-host")||req.headers.get("host")||req.nextUrl.host;
   if(origin){
-    try{if(new URL(origin).host!==expectedHost)return NextResponse.json({error:"Cross-origin request rejected."},{status:403});}
-    catch{return NextResponse.json({error:"Invalid origin."},{status:403});}
+    try{if(new URL(origin).host!==expectedHost)return NextResponse.json({error:"Cross-origin request rejected.",diagnostic_code:"origin_mismatch"},{status:403});}
+    catch{return NextResponse.json({error:"Invalid origin.",diagnostic_code:"invalid_origin"},{status:403});}
   }
   const cartName=`cart_${brand}`,orderName=`order_${brand}`;
   let secret:string;
-  try {secret=signingSecret()}catch{return NextResponse.json({error:"Storefront sessions are not configured."},{status:503});}
+  try {secret=signingSecret()}catch{return NextResponse.json({error:"Storefront sessions are not configured.",diagnostic_code:"session_configuration"},{status:503});}
   let cart:Cart|null=null, cartId=readSession(req.cookies.get(cartName)?.value,brand,"cart",secret);
   const options={httpOnly:true,sameSite:"strict" as const,secure:process.env.STOREFRONT_SECURE_COOKIE==="true",path:"/",maxAge:60*60*24*7};
   function result(payload:unknown,replaceCart?:string,clearCart=false,orderId?:string){
@@ -91,6 +101,6 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{brand:strin
     }
   }catch(err){
     const status=err instanceof CommerceError?err.status:500;
-    return NextResponse.json({error:err instanceof CommerceError?err.message:"Unable to process the request. Please try again."},{status,headers:{"Cache-Control":"no-store"}});
+    return NextResponse.json({error:err instanceof CommerceError?err.message:"Unable to process the request. Please try again.",diagnostic_code:diagnostic(status)},{status,headers:{"Cache-Control":"no-store"}});
   }
 }
