@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#fbf8f6">
+  <meta name="description" content="Imaginez votre trousse brodée : choisissez ses rayures, la couleur du fil et votre prénom. Aperçu instantané, expérience de démonstration.">
+  <title>Votre trousse brodée · LISERELLE</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#customiser">Aller à la personnalisation</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="#top" aria-label="Liserelle, accueil">LISERELLE<span>ATELIER DE PERSONNALISATION</span></a>
+      <span class="edition">ÉDITION PRIVÉE · DÉMONSTRATION</span>
+      <button class="bag-toggle" type="button" id="open-bag" aria-haspopup="dialog">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 8.6h14.8l1.2 12H3.4l1.2-12Z"/><path d="M8.2 9V6.4a3.8 3.8 0 1 1 7.6 0V9"/></svg>
+        <span>Panier <span id="bag-count" class="bag-count">0</span></span>
+      </button>
+    </div>
+  </header>
+  <main id="top">
+    <section class="product-grid" aria-labelledby="product-heading">
+      <div class="product-intro">
+        <p class="eyebrow">L’ESPRIT DE L’ATELIER</p>
+        <h1 id="product-heading">Une trousse.<br>Une signature.</h1>
+        <div class="price-line"><span class="price">32,90&nbsp;€</span><span class="demo-label">Prix indicatif · Prototype</span></div>
+        <p class="lede">Inspirée du geste artisanal, la trousse se compose à la commande. Des rayures délicates, un prénom, un fil choisi avec soin.</p>
+      </div>
+      <figure class="product-visual">
+        <div class="photo-stage" id="photo-stage">
+          <div class="preview-mark"><span class="preview-dot"></span>APERÇU EN DIRECT</div>
+          <div class="image-surface" id="image-surface" role="img" aria-label="Aperçu de la trousse Rose poudré, prénom Camille, broderie Bordeaux">
+            <svg class="fallback-render" id="fallback-render" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+              <defs>
+                <pattern id="stripes" width="70" height="70" patternUnits="userSpaceOnUse"><rect width="70" height="70" fill="#f3eee6"/><rect width="34" height="70" fill="var(--fabric,#e7b6be)"/><path d="M2 0V70M32 0V70" stroke="#fff" stroke-opacity=".23" stroke-width="2"/></pattern>
+                <linearGradient id="fabric-light" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".22"/><stop offset=".52" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#67505a" stop-opacity=".20"/></linearGradient>
+                <filter id="pouch-shadow"><feGaussianBlur stdDeviation="30"/></filter>
+                <pattern id="fabric-noise" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M-2 2L7 11" stroke="#4e3943" stroke-opacity=".055" stroke-width=".75"/></pattern>
+              </defs>
+              <ellipse cx="506" cy="759" rx="340" ry="42" fill="#705960" opacity=".19" filter="url(#pouch-shadow)"/>
+              <path d="M203 353Q197 321 238 307Q496 285 766 308Q799 313 805 353L839 685Q845 740 782 751L223 751Q159 739 166 680Z" fill="url(#stripes)" stroke="#b48b93" stroke-width="2"/>
+              <path d="M203 353Q197 321 238 307Q496 285 766 308Q799 313 805 353L839 685Q845 740 782 751L223 751Q159 739 166 680Z" fill="url(#fabric-light)"/>
+              <path d="M203 353Q197 321 238 307Q496 285 766 308Q799 313 805 353L839 685Q845 740 782 751L223 751Q159 739 166 680Z" fill="url(#fabric-noise)"/>
+              <path d="M212 334Q498 311 785 334" fill="none" stroke="#765c61" stroke-width="11" stroke-linecap="round"/>
+              <path d="M212 333Q498 310 785 333" fill="none" stroke="#e8dace" stroke-width="8" stroke-dasharray="4.3 2.8" stroke-linecap="round"/>
+              <path d="M786 333l34 19" fill="none" stroke="#a78b71" stroke-width="9" stroke-linecap="round"/>
+              <path d="M806 348l22 17-11 17-24-16Z" fill="#e1cfb9" stroke="#ad9178" stroke-width="2"/>
+              <path d="M213 365L188 676Q182 725 228 729M787 365L813 676Q819 725 775 729" fill="none" stroke="#936f7b" stroke-opacity=".25" stroke-width="2" stroke-dasharray="3 4"/>
+              <path d="M233 733Q506 744 775 733" stroke="#795d65" stroke-opacity=".24" stroke-width="2" fill="none"/>
+            </svg>
+            <canvas class="pouch-photo" id="pouch-photo" aria-hidden="true"></canvas>
+            <svg class="embroidery-overlay" id="embroidery-overlay" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+              <defs>
+                <filter id="thread-relief" x="-14%" y="-30%" width="128%" height="160%">
+                  <feDropShadow dx=".8" dy="1.3" stdDeviation=".7" flood-color="#3b2630" flood-opacity=".33"/>
+                </filter>
+              </defs>
+              <g class="embroidery-layer" id="embroidery-layer">
+                <text id="embroidery-shadow" x="500" y="540" dy=".30em" text-anchor="middle" fill="#3c2935" opacity=".18" font-size="98" transform="translate(0 1.8)">Camille</text>
+                <text id="embroidery-name" x="500" y="540" dy=".30em" text-anchor="middle" fill="#7e3546" font-size="98" stroke="#ffffff" stroke-width=".55" stroke-opacity=".22" paint-order="stroke fill" filter="url(#thread-relief)">Camille</text>
+                <text id="embroidery-stitches" x="500" y="540" dy=".30em" text-anchor="middle" fill="none" stroke="#ffffff" stroke-width=".5" stroke-dasharray=".8 1.3" stroke-opacity=".34" font-size="98">Camille</text>
+              </g>
+            </svg>
+          </div>
+          <div class="stage-label"><span id="visual-color">Rose poudré</span><span> / </span><span id="visual-thread">Fil bordeaux</span></div>
+        </div>
+        <figcaption class="caption"><span>Les détails prennent forme au fil de vos choix.</span><span>Illustration : rendu et proportions à confirmer.</span></figcaption>
+        <div class="visual-footer" aria-hidden="true"><span>VOTRE PRÉNOM</span><span>VOTRE COULEUR</span><span>VOTRE TROUSSE</span></div>
+      </figure>
+      <form class="customiser" id="customiser" novalidate>
+        <fieldset class="field color-line">
+          <legend>Couleur de la trousse <span class="selection" id="fabric-selection">Rose poudré</span></legend>
+          <div class="swatches" id="fabrics">
+            <label class="swatch fabric-option" title="Rose poudré"><input type="radio" name="fabric" value="rose" checked><span class="fabric-swatch" style="--swatch:#e7b6be" aria-hidden="true"></span><span class="swatch-text">Rose poudré</span></label>
+            <label class="swatch fabric-option" title="Bleu brume"><input type="radio" name="fabric" value="bleu"><span class="fabric-swatch" style="--swatch:#a6bbc8" aria-hidden="true"></span><span class="swatch-text">Bleu brume</span></label>
+            <label class="swatch fabric-option" title="Vert sauge"><input type="radio" name="fabric" value="sauge"><span class="fabric-swatch" style="--swatch:#a7b49c" aria-hidden="true"></span><span class="swatch-text">Vert sauge</span></label>
+            <label class="swatch fabric-option" title="Sable"><input type="radio" name="fabric" value="sable"><span class="fabric-swatch" style="--swatch:#c9b297" aria-hidden="true"></span><span class="swatch-text">Sable</span></label>
+          </div>
+        </fieldset>
+        <div class="field name-field">
+          <div class="label-row"><label for="name">Prénom à broder</label><span id="name-counter">7 / 16</span></div>
+          <input type="text" id="name" name="name" placeholder="Ex. Camille" value="Camille" autocomplete="off" spellcheck="false" autocapitalize="words" aria-describedby="name-help name-error" required>
+          <p class="field-help" id="name-help">16 caractères maximum · lettres accentuées, espace, apostrophe et trait d’union.</p>
+          <p class="field-error" id="name-error" aria-live="polite" hidden></p>
+        </div>
+        <fieldset class="field thread-line">
+          <legend>Couleur du fil <span class="selection" id="thread-selection">Bordeaux</span></legend>
+          <div class="swatches thread-swatches" id="threads">
+            <label class="swatch thread-option" title="Bordeaux"><input type="radio" name="thread" value="bordeaux" checked><span class="thread-swatch" style="--swatch:#7e3546" aria-hidden="true"></span><span class="swatch-text">Bordeaux</span></label>
+            <label class="swatch thread-option" title="Marine"><input type="radio" name="thread" value="marine"><span class="thread-swatch" style="--swatch:#273e53" aria-hidden="true"></span><span class="swatch-text">Marine</span></label>
+            <label class="swatch thread-option" title="Cacao"><input type="radio" name="thread" value="cacao"><span class="thread-swatch" style="--swatch:#63433c" aria-hidden="true"></span><span class="swatch-text">Cacao</span></label>
+            <label class="swatch thread-option" title="Écru"><input type="radio" name="thread" value="ecru"><span class="thread-swatch" style="--swatch:#f2dfbc" aria-hidden="true"></span><span class="swatch-text">Écru</span></label>
+          </div>
+        </fieldset>
+        <div class="order-main">
+          <div class="quantity-field">
+            <label for="quantity">Quantité</label>
+            <div class="stepper">
+              <button type="button" id="qty-minus" aria-label="Diminuer la quantité">−</button>
+              <input id="quantity" name="quantity" type="number" value="1" min="1" max="10" inputmode="numeric" aria-label="Quantité">
+              <button type="button" id="qty-plus" aria-label="Augmenter la quantité">+</button>
+            </div>
+          </div>
+          <div class="total-field"><span>Total indicatif</span><strong id="line-total">32,90&nbsp;€</strong></div>
+        </div>
+        <button class="add-button" id="add-to-bag" type="submit"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 8.6h14.8l1.2 12H3.4l1.2-12Z"/><path d="M8.2 9V6.4a3.8 3.8 0 1 1 7.6 0V9"/></svg><span id="add-text">Ajouter au panier</span></button>
+        <div class="form-footer"><span>Simulation uniquement · Aucun paiement</span><button type="button" id="reset">Réinitialiser</button></div>
+        <div id="cart-notice" class="sr-only" aria-live="polite" role="status"></div>
+      </form>
+    </section>
+    <section class="atelier-note" aria-labelledby="atelier-heading">
+      <figure class="atelier-image"><img src="assets/atelier-detail.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Mise en scène d’une trousse rayée et de bobines de fil dans une ambiance d’atelier"><figcaption>Ambiance d’inspiration · Image conceptuelle</figcaption></figure>
+      <div class="atelier-copy">
+        <div class="note-head"><p class="eyebrow">L’INSPIRATION ARTISANALE</p><h2 id="atelier-heading">Le soin du détail.<br>Le plaisir du sur-mesure.</h2><p>Une attention pensée pour une personne, pas pour tout le monde. Le prénom devient un motif intime, et les couleurs font de chaque composition un cadeau singulier.</p></div>
+        <div class="note-details">
+          <article><h3>Choisir les nuances</h3><p>Associez les rayures et le fil de broderie à votre goût.</p></article>
+          <article><h3>Écrire son prénom</h3><p>Regardez chaque lettre apparaître sur la trousse, directement à l’écran.</p></article>
+          <article><h3>Vérifier la composition</h3><p>Retrouvez tous vos choix dans le panier de démonstration.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="demo-note" aria-label="À propos de ce prototype"><span class="demo-pill">PROTOTYPE</span><p>LISERELLE est un concept de boutique inspiré de l’artisanat. Ce site ne vend aucun produit : le visuel, les coloris, le mode de fabrication et le prix restent à confirmer. Aucun paiement ni commande réelle, aucune donnée transmise.</p></section>
+  </main>
+  <footer class="footer"><div><span class="footer-brand">LISERELLE</span><span>Un prénom, une attention.</span></div><p>Prototype privé · France · 2026</p></footer>
+
+  <dialog class="cart-dialog" id="bag-dialog" aria-labelledby="cart-title">
+    <div class="cart-layout">
+      <div class="cart-head"><div><p class="eyebrow">VOTRE COMPOSITION</p><h2 id="cart-title">Votre panier</h2></div><button type="button" class="icon-close" id="close-bag" aria-label="Fermer le panier">×</button></div>
+      <p class="cart-subtitle">Aucune commande réelle · Simulation</p>
+      <div id="cart-items" class="cart-items"></div>
+      <div class="cart-foot" id="cart-foot">
+        <div class="cart-total"><span>Total indicatif</span><strong id="cart-total">0,00&nbsp;€</strong></div>
+        <button class="add-button" type="button" id="continue-customising">Continuer à personnaliser</button>
+        <p class="cart-disclaimer">Ce panier reste dans l’onglet. Aucun paiement ni transmission de données.</p>
+      </div>
+    </div>
+  </dialog>
+  <template id="cart-line-template">
+    <article class="cart-line">
+      <div class="cart-thumb"><canvas aria-hidden="true" class="cart-thumb-image"></canvas><span class="cart-mini-name"></span></div>
+      <div class="cart-detail"><h3 class="cart-line-name"></h3><p class="cart-line-options"></p><p class="cart-line-qty"></p><div class="cart-line-actions"><button type="button" class="cart-edit">Modifier</button><button type="button" class="cart-remove">Retirer</button></div></div><strong class="cart-line-total"></strong>
+    </article>
+  </template>
+</body>
+</html>
