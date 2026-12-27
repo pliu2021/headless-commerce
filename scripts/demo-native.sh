@@ -49,7 +49,7 @@ if [[ "${PAYPAL_SANDBOX_MODE:-off}" == mock ]]; then
 fi
 bash apps/commerce/scripts/start-native.sh >.runtime/backend.log 2>&1 & back_pid=$!
 wait_http http://127.0.0.1:9000/health "$back_pid" .runtime/backend.log
-node scripts/import-demo-config.mjs .runtime/backend.log apps/storefront/.env.local
+node scripts/import-demo-config.mjs apps/commerce/runtime/data/seed.log apps/storefront/.env.local
 if ! grep -q '^STOREFRONT_SESSION_SECRET=' apps/storefront/.env.local; then
   node -e 'console.log("STOREFRONT_SESSION_SECRET="+require("node:crypto").randomBytes(32).toString("hex"))' >> apps/storefront/.env.local
 fi
@@ -74,8 +74,10 @@ if [[ "${1:-}" == "--paypal-test" ]]; then
   export DEMO_SEED_LOG="$ROOT/apps/commerce/runtime/data/seed.log"
   export PAYPAL_TEST_EVIDENCE_FILE="$ROOT/.runtime/paypal-backend-evidence.json"
   node apps/commerce/scripts/test-paypal.mjs
-  npm run test:e2e -- tests/paypal-browser.spec.ts
+  browser_status=0
+  npm run test:e2e -- tests/paypal-browser.spec.ts || browser_status=$?
   node scripts/summarize-browser-tests.mjs test-results/results.json .runtime/paypal-browser-summary.json
+  [[ "$browser_status" == 0 ]] || exit "$browser_status"
 elif [[ "${1:-}" == "--test" ]]; then
   [[ -d node_modules ]] || npm ci --no-fund
   npm run test:e2e

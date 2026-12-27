@@ -55,13 +55,18 @@ async function start(page:Page,brand:string){
  await page.getByTestId("place-demo-order").click();
  const res=await response;
  expect(res.ok(),`sandbox start HTTP ${res.status()}`).toBeTruthy();
- const data=await res.json();
- const approval=new URL(data.approvalUrl);
+ // The browser immediately navigates off the storefront after consuming the
+ // JSON response. Chromium may discard that network body's identifier, so
+ // assert the real successful POST above and the actual browser destination.
+ await page.waitForURL(url=>url.origin===mockOrigin&&url.pathname==="/approve",{waitUntil:"domcontentloaded"});
+ const approval=new URL(page.url());
  expect(approval.origin).toBe(mockOrigin);
  expect(approval.pathname).toBe("/approve");
+ expect(approval.searchParams.getAll("token")).toHaveLength(1);
  const token=approval.searchParams.get("token");
  expect(token).toBeTruthy();
- await page.waitForURL(url=>url.origin===mockOrigin&&url.pathname==="/approve");
+ await expect(page.getByTestId("mock-paypal-approve")).toBeVisible();
+ await expect(page.getByTestId("mock-paypal-cancel")).toBeVisible();
  return token!;
 }
 async function assertAdminOrder(request:APIRequestContext,orderId:string,total:number){
