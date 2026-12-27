@@ -22,6 +22,7 @@ export default async function Confirmation({params}:{params:Promise<{brand:strin
   <div className="confirmation-details"><span className="eyebrow">Order reference</span><strong data-testid="order-id">{id}</strong>{order?.display_id&&<p>Order #{order.display_id}</p>}{order?.total!==undefined&&<p data-testid="order-total">Total: {money(order.total,order.currency_code)}</p>}</div>
   {!order&&<p className="notice">The order was created successfully; additional details are temporarily unavailable.</p>}
   <p>No money was charged, and nothing will be shipped.</p>
+  {process.env.INVOICE_PREVIEW_ENABLED==="1"&&order&&<p><a href={`/api/${brand}/invoice/${id}`} data-testid="invoice-download" className="primary-button" download>Télécharger la facture commerciale (TEST)</a></p>}
   <Link href={`/${brand}/collection`} className="primary-button">Return to the collection <Arrow/></Link>
  </section>
 }
