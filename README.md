@@ -2,7 +2,7 @@
 
 An open-source, self-hostable foundation for premium, independent storefronts.
 
-**Status:** working synthetic-data development demonstration, not a production store. No real payment, fulfillment, or paid services.
+**Status:** working synthetic-data development demonstration, not a production store. No real payment, physical fulfillment, or paid services.
 
 Two fictional brands share the same live Medusa v2 commerce engine:
 
@@ -23,14 +23,14 @@ Local only: `http://localhost:3000/orvel`, `/veyrun`; Medusa Admin at `http://lo
 bash scripts/demo-native.sh
 ```
 
-See the [development runbook](docs/RUNBOOK.md) for prerequisites, test commands, safe environment configuration, fallback Chromium and known limitations. Compose execution is tracked in Actions; the cloud environment has no Docker daemon.
+See the [development runbook](docs/RUNBOOK.md) for prerequisites, test commands, safe environment configuration, fallback Chromium and known limitations. Docker Compose was independently verified on the GitHub-hosted Ubuntu runner: [successful CI run 52113126850](https://github.com/pliu2021/headless-commerce/actions/runs/52113126850) for [commit 7059d86](https://github.com/pliu2021/headless-commerce/commit/7059d869850022be3186e3722fa177deb86e09bf). The cloud computer has no Docker daemon, so its native fallback is also independently verified.
 
 ## Technology and verification
 
 - Medusa 2.25.5, PostgreSQL 17, Next.js 16.5.3 + TypeScript + Tailwind, two sales channels with separate Store keys, `pp_system_default` synthetic payments.
 - Original vector art, responsive brand-specific design tokens, reusable commerce components, server-rendered catalog and product pages, real variant/inventory/price, guest checkout.
-- 25 backend HTTP check groups, 4 storefront unit tests, 5 real browser tests, six responsive homepage accessibility scans and mobile Lighthouse lab results; see [verification report and evidence](docs/VERIFICATION.md).
-- Development noindex/localhost only. Production security is **not** approved: one known transitive high dependency advisory remains; see [audit](docs/evidence/dependency-audit.json).
+- **Docker CI: 5/5 Chromium browser tests + 25/25 backend lifecycle check groups passed** with actual PostgreSQL, Medusa and standalone production-mode Next. This is a demo runtime, not a production deployment. Native verification also passed the same functional suite, 4 storefront unit tests, six responsive homepage accessibility scans and mobile Lighthouse lab checks; see [verification report](docs/VERIFICATION.md) and [CI verification artifact (time-limited)](https://github.com/pliu2021/headless-commerce/actions/runs/52113126850/artifacts/17977342603).
+- Development noindex/localhost only. Lighthouse scores are local lab samples (mobile performance 79/99 on the final-lock rerun, not a production SLA; SEO 69/69 with deliberate noindex). Production security is **not** approved: one known **HIGH** transitive `tar` dependency advisory remains; see [audit](docs/evidence/dependency-audit.json).
 
 [项目计划（中文）](docs/PROJECT_PLAN.md) · [Architecture and license research](docs/ARCHITECTURE.md) · [Backend guide](apps/commerce/README.md) · [Storefront guide](apps/storefront/README.md)
 

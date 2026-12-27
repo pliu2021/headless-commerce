@@ -4,7 +4,7 @@ This repository contains two fictional brands and a real commerce engine. No rea
 
 ## Standard: Docker Compose
 
-Requirements: a local Docker Engine with Compose v2 plugin, Node >=22.22.0 for the setup helper, npm 11.21.3 (the image explicitly pins this package manager), sufficient disk for dependency builds, free ports 3000/9000. The Docker-free cloud environment lacks the Docker daemon; Compose validation is tracked separately in CI. Do not misread a successful native run as a Compose execution.
+Requirements: a local Docker Engine with Compose v2 plugin, Node >=22.22.0 for the setup helper, npm 11.21.3 (the image explicitly pins this package manager), sufficient disk for dependency builds, free ports 3000/9000. The Docker-free cloud environment lacks the Docker daemon; an independent GitHub-hosted Ubuntu Docker [CI run 52113126850](https://github.com/pliu2021/headless-commerce/actions/runs/52113126850) succeeded on [commit 7059d86](https://github.com/pliu2021/headless-commerce/commit/7059d869850022be3186e3722fa177deb86e09bf): 5/5 Chromium tests and 25/25 backend lifecycle check groups. The image uses the standalone production-mode Next runtime, but all runtime data and integrations remain demo-only. The native run is separate evidence.
 
 ```bash
 git clone https://github.com/pliu2021/headless-commerce.git
@@ -18,7 +18,7 @@ The helper creates private ignored `.env` with random development credentials, s
 - VEYRUN: http://localhost:3000/veyrun
 - Admin: http://localhost:9000/app (local generated demo credentials from ignored `.env`).
 
-No Redis is needed for this single-instance demo; Medusa uses local event/caching/locking implementations. Docker Compose does not expose PostgreSQL. App ports bind localhost. Do not open these ports to the internet or use the mock provider in production.
+Storefront readiness checks both actual seeded brand catalogs and server session configuration, not the always-renderable design preview. No Redis is needed for this single-instance demo; Medusa uses local event/caching/locking implementations. Docker Compose does not expose PostgreSQL. App ports bind localhost. Do not open these ports to the internet or use the mock provider in production.
 
 Stop: `docker compose down` (data retained). Do not use `down -v` unless deliberately resetting a disposable test database after backup.
 
@@ -63,4 +63,4 @@ Original artwork is local and generated/illustrated for these fictional products
 
 ## Before production (not authorized yet)
 
-Real logistics/tax/payments and cross-border compliance, domain/TLS, reverse proxy, server/worker separation, distributed-state provider, media storage, backup/restore drills, session/order ownership, rate-limit and dependency security review, privacy documentation, email, refunds/returns, accessibility manual validation and real telemetry. This is a risk checklist only; no production provisioning or purchases are proposed until the user approves the development results.
+Real logistics/tax/payments and cross-border compliance, domain/TLS, reverse proxy, server/worker separation, distributed-state provider, media storage, backup/restore drills, session/order ownership, rate-limit and dependency security review, privacy documentation, email, refunds/returns, accessibility manual validation and real telemetry. This is a risk checklist only; the remaining HIGH `tar` transitive dependency advisory is a production blocker. No production provisioning or purchases are proposed until the user approves the development results.
