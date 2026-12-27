@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
+import {makeSession} from "../apps/storefront/lib/session.ts";
 const front=process.env.INVOICE_TEST_FRONTEND||"http://127.0.0.1:3100",backend=process.env.MEDUSA_BACKEND_URL||"http://127.0.0.1:9100";
 for(const url of [front,backend]){const u=new URL(url);assert.equal(u.protocol,"http:");assert.ok(["127.0.0.1","localhost"].includes(u.hostname),"loopback only");}
 const seed=readFileSync(process.env.INVOICE_TEST_SEED_LOG||"apps/commerce/runtime/data/seed.log","utf8").split(/\r?\n/).find(l=>l.startsWith("DEMO_CONTRACT="));
@@ -16,19 +17,31 @@ async function request(base,path,method="GET",body,headers={}){
  return response;
 }
 async function json(response){const data=await response.json();assert.ok(response.ok,JSON.stringify({status:response.status,error:data.error||data.message}));return data}
-async function shop(action,body={}){const res=await request(front,"/api/orvel/commerce","POST",{action,...body},{cookie:Object.entries(jar).map(([k,v])=>k+"="+v).join("; "),origin:front});for(const c of res.headers.getSetCookie()){const [k,v]=c.split(";")[0].split("=");jar[k]=v;}return json(res)}
+async function store(path,method="GET",body){return json(await request(backend,path,method,body,{"x-publishable-api-key":key}))}
 async function admin(path,method="GET",body){return json(await request(backend,path,method,body,{...(adminToken?{authorization:"Bearer "+adminToken}:{})}))}
 const invoicePath=id=>"/api/orvel/invoice/"+id;
 const ownerCookie=()=> "order_orvel="+jar.order_orvel;
 async function download(id,cookie=ownerCookie()){return request(front,invoicePath(id),"GET",undefined,{cookie})}
 async function makeOrder(){
  jar={};
- const {products}=await json(await request(backend,"/store/products?region_id="+contract.region_id,"GET",undefined,{"x-publishable-api-key":key}));
+ const {products}=await store("/store/products?region_id="+contract.region_id);
  const product=products.find(p=>p.handle==="orvel-arc-one");assert.ok(product);
- await shop("add",{handle:product.handle,variantId:product.variants[0].id,quantity:1});
+ const {cart}=await store("/store/carts","POST",{region_id:contract.region_id,sales_channel_id:contract.sales_channels.orvel});const path="/store/carts/"+cart.id;
+ await store(path+"/line-items","POST",{variant_id:product.variants[0].id,quantity:1});
  const address={first_name:"Demo",last_name:"Buyer",address_1:"12 Test Street",city:"Nantes",postal_code:"44000",country_code:"fr"};
- const checkout=await shop("address",{email:"demo-invoice@example.invalid",address});const option=checkout.shipping_options.find(o=>o.name==="Standard Shipping");assert.ok(option);
- await shop("shipping",{optionId:option.id});const {order}=await shop("complete",{confirmDemo:true});assert.ok(jar.order_orvel&&order.id);
+ await store(path,"POST",{email:"demo-invoice@example.invalid",shipping_address:address,billing_address:address});
+ const checkout=await store("/store/shipping-options?cart_id="+cart.id);const option=checkout.shipping_options.find(o=>o.name==="Standard Shipping");assert.ok(option);
+ await store(path+"/shipping-methods","POST",{option_id:option.id});
+ const {payment_collection:pc}=await store("/store/payment-collections","POST",{cart_id:cart.id});
+ await store("/store/payment-collections/"+pc.id+"/payment-sessions","POST",{provider_id:"pp_system_default",data:{}});
+ const complete=await store(path+"/complete","POST");assert.equal(complete.type,"order");const order=complete.order;
+ // Test harness mints the same owner token as checkout from the actual completed
+ // order, using only the private ephemeral demo secret. Never issue it publicly.
+ jar.order_orvel=makeSession("orvel","order",order.id,process.env.STOREFRONT_SESSION_SECRET);
+ const fields="+sales_channel_id,+payment_status,+items.total,+items.tax_total,+items.discount_total,+items.is_tax_inclusive,+shipping_methods.total,+shipping_methods.tax_total,+shipping_methods.discount_total,+shipping_methods.is_tax_inclusive";
+ const fetched=(await store("/store/orders/"+order.id+"?fields="+encodeURIComponent(fields))).order;
+ // Safe diagnostic: no address, order keys, tokens, or customer data.
+ console.log("Stored order financial fields",JSON.stringify({payment_status:fetched.payment_status,total:fetched.total,original_total:fetched.original_total,tax_total:fetched.tax_total,discount_total:fetched.discount_total,items:fetched.items?.map(i=>({quantity:i.quantity,unit_price:i.unit_price,total:i.total,tax_total:i.tax_total,discount_total:i.discount_total,is_tax_inclusive:i.is_tax_inclusive})),shipping:fetched.shipping_methods?.map(i=>({amount:i.amount,total:i.total,tax_total:i.tax_total,discount_total:i.discount_total,is_tax_inclusive:i.is_tax_inclusive}))}));
  return order;
 }
 async function refund(id){

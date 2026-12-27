@@ -10,12 +10,12 @@ const amount=(n:number)=> (n/100).toFixed(2).replace(".",",")+" EUR";
 function wrap(s:string,font:PDFFont,size:number,width:number):string[]{
  safe(s,font);const out:string[]=[];let row="";
  for(const word of s.split(/\s+/)){
-  for(const part of [...word]){
-   // Wrap even a long identifier or address word without losing characters.
-   if(font.widthOfTextAtSize(row+part,size)>width){out.push(row);row=""}
-   row+=part;
-  }
-  row+=" ";
+  const candidate=row?row+" "+word:word;
+  if(font.widthOfTextAtSize(candidate,size)<=width){row=candidate;continue}
+  if(row){out.push(row);row=""}
+  if(font.widthOfTextAtSize(word,size)<=width){row=word;continue}
+  // Only unusually long identifiers are broken character-by-character.
+  for(const ch of word){if(font.widthOfTextAtSize(row+ch,size)>width){out.push(row);row=""}row+=ch}
  }
  if(row.trim())out.push(row.trimEnd());return out;
 }
