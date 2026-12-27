@@ -4,19 +4,39 @@
   const UNIT_PRICE_CENTS = 3290;
   const MAX_NAME = 16;
   const MAX_QUANTITY = 10;
-  const fabrics = Object.freeze({
-    rose: { label: "Rose poudré", swatch: "#e7b6be", delta: [0, 0, 0] },
-    bleu: { label: "Bleu brume", swatch: "#a6bbc8", delta: [-52, -1, 21] },
-    sauge: { label: "Vert sauge", swatch: "#a7b49c", delta: [-46, -3, -19] },
-    sable: { label: "Sable", swatch: "#c9b297", delta: [-24, -4, -26] }
-  });
+  // CJ product CJJT289626801AZ: only the selected catalog label Red is known.
+  const fabrics = Object.freeze({rose: {label: "Rose rayé", supplierCode: "Red", swatch: "#e7b6be"}});
+  // Median RGB samples from the supplier's numbered yarn photographs, not calibrated colors.
+  // Option 24 exists in the selector but has no corresponding chart sample.
   const threads = Object.freeze({
-    bordeaux: { label: "Bordeaux", color: "#7e3546" },
-    marine: { label: "Marine", color: "#273e53" },
-    cacao: { label: "Cacao", color: "#63433c" },
-    ecru: { label: "Écru", color: "#f2dfbc" }
+    "1": {label: "N° 1 · Écru", supplierCode: "Cotton thread color 1", color: "#dfd3c6"},
+    "2": {label: "N° 2 · Noir", supplierCode: "Cotton thread color 2", color: "#0f1013"},
+    "3": {label: "N° 3 · Blanc", supplierCode: "Cotton thread color 3", color: "#dadff2"},
+    "4": {label: "N° 4 · Rouge", supplierCode: "Cotton thread color 4", color: "#b81d23"},
+    "5": {label: "N° 5 · Orange", supplierCode: "Cotton thread color 5", color: "#e34826"},
+    "6": {label: "N° 6 · Rose vif", supplierCode: "Cotton thread color 6", color: "#f28ba6"},
+    "7": {label: "N° 7 · Fuchsia", supplierCode: "Cotton thread color 7", color: "#d23f7e"},
+    "8": {label: "N° 8 · Rose pâle", supplierCode: "Cotton thread color 8", color: "#dca7ae"},
+    "9": {label: "N° 9 · Bordeaux", supplierCode: "Cotton thread color 9", color: "#6d131d"},
+    "10": {label: "N° 10 · Violet foncé", supplierCode: "Cotton thread color 10", color: "#382042"},
+    "11": {label: "N° 11 · Beige", supplierCode: "Cotton thread color 11", color: "#aa8f6c"},
+    "12": {label: "N° 12 · Brun camel", supplierCode: "Cotton thread color 12", color: "#6f4a29"},
+    "13": {label: "N° 13 · Jaune", supplierCode: "Cotton thread color 13", color: "#e9c552"},
+    "14": {label: "N° 14 · Café", supplierCode: "Cotton thread color 14", color: "#302420"},
+    "15": {label: "N° 15 · Vert clair", supplierCode: "Cotton thread color 15", color: "#abf577"},
+    "16": {label: "N° 16 · Vert", supplierCode: "Cotton thread color 16", color: "#2a704d"},
+    "17": {label: "N° 17 · Vert foncé", supplierCode: "Cotton thread color 17", color: "#192d29"},
+    "18": {label: "N° 18 · Kaki foncé", supplierCode: "Cotton thread color 18", color: "#333429"},
+    "19": {label: "N° 19 · Bleu gris", supplierCode: "Cotton thread color 19", color: "#8aa3bb"},
+    "20": {label: "N° 20 · Bleu turquoise", supplierCode: "Cotton thread color 20", color: "#2b7cab"},
+    "21": {label: "N° 21 · Bleu roi", supplierCode: "Cotton thread color 21", color: "#1e3361"},
+    "22": {label: "N° 22 · Gris", supplierCode: "Cotton thread color 22", color: "#99999b"},
+    "23": {label: "N° 23 · Gris foncé", supplierCode: "Cotton thread color 23", color: "#232328"},
+    "25": {label: "N° 25 · Marine", supplierCode: "Cotton thread color 25", color: "#1a1b26"},
+    "26": {label: "N° 26 · Lavande", supplierCode: "Cotton thread color 26", color: "#a38fbd"},
+    "27": {label: "N° 27 · Bleu profond", supplierCode: "Cotton thread color 27", color: "#151a2c"}
   });
-  const defaultValue = Object.freeze({ fabric: "rose", thread: "bordeaux", name: "Camille", qty: 1 });
+  const defaultValue = Object.freeze({fabric: "rose", thread: "9", name: "Camille", qty: 1});
   const money = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
   const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("fr", { granularity: "grapheme" }) : null;
   const parts = value => segmenter ? [...segmenter.segment(value)].map(x => x.segment) : Array.from(value.normalize("NFC"));
@@ -74,28 +94,6 @@
     const context = output.getContext("2d", { willReadFrequently: false });
     if (!context) return null;
     context.drawImage(photo, 0, 0);
-    if (fabricKey !== "rose") {
-      // Recolor only rose-pink yarn pixels: compare red/green contrast with
-      // green/blue contrast to leave the warm neutral background and brass zip intact.
-      const copy = context.createImageData(output.width, output.height);
-      copy.data.set(originalPixels.data);
-      const data = copy.data, w = output.width, h = output.height;
-      const delta = fabrics[fabricKey].delta;
-      for (let y = Math.floor(h * .225); y < h * .8; y++) {
-        for (let x = Math.floor(w * .061); x < w * .94; x++) {
-          const i = (y * w + x) * 4;
-          const r = data[i], g = data[i+1], b = data[i+2];
-          const raw = clamp(((r-g) - .70*Math.max(0,g-b) - 6) / 18, 0, 1);
-          // Smooth the blend at boundaries while preserving the original woven texture.
-          const weight = raw * raw * (3 - 2*raw);
-          if (weight <= .001) continue;
-          data[i] = clamp(Math.round(r + delta[0]*weight),0,255);
-          data[i+1] = clamp(Math.round(g + delta[1]*weight),0,255);
-          data[i+2] = clamp(Math.round(b + delta[2]*weight),0,255);
-        }
-      }
-      context.putImageData(copy,0,0);
-    }
     canvasCache.set(fabricKey, output);
     return output;
   }
@@ -119,25 +117,25 @@
     const normalized = normalizeName(value);
     const name = parts(normalized).slice(0,MAX_NAME).join("");
     const count = parts(name).length;
-    const size = count <= 9 ? 98 : Math.max(70, 98 - (count - 9)*3.4);
+    const size = count <= 5 ? 165 : count <= 9 ? 145 : 130;
     texts.forEach(t => { t.textContent = name; t.setAttribute("font-size", String(size)); });
     const main = texts[1];
     let actual = 0;
     try { actual = main.getComputedTextLength(); } catch {}
-    if (actual > 620) texts.forEach(t => t.setAttribute("font-size", String(Math.max(55,size*620/actual))));
-    main.setAttribute("fill", threads[threadKey].color);
-    // Darker relief for light thread makes Écru legible against lighter fabric.
-    if (threadKey === "ecru") {
-      texts[0].setAttribute("opacity", ".42");
-      main.setAttribute("stroke", "#8d7863");
-      main.setAttribute("stroke-width", ".9");
-      main.setAttribute("stroke-opacity", ".52");
-    } else {
-      texts[0].setAttribute("opacity", ".18");
-      main.setAttribute("stroke", "#ffffff");
-      main.setAttribute("stroke-width", ".55");
-      main.setAttribute("stroke-opacity", ".22");
+    // Aim for the same approximately 75–85% face-width as the supplier reference.
+    // Never force short names into unnaturally wide glyphs; adapt font size only.
+    if (actual > 0) {
+      const fitted = Math.min(175, size * 665 / actual);
+      texts.forEach(t => t.setAttribute("font-size", String(fitted)));
     }
+    const color = threads[threadKey].color;
+    main.setAttribute("fill", color);
+    main.setAttribute("stroke", color);
+    main.setAttribute("stroke-width", "4.5");
+    const luminance = [1,3,5].map(i => parseInt(color.slice(i,i+2),16)).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
+    texts[0].setAttribute("opacity", luminance > 175 ? ".45" : ".27");
+    texts[2].setAttribute("stroke-opacity", luminance > 175 ? ".12" : ".28");
+    texts[2].setAttribute("stroke", luminance > 175 ? "#594736" : "#ffffff");
   }
   function renderConfig({ showErrors = false } = {}) {
     const config = readConfig();
@@ -216,7 +214,7 @@
       mini.textContent = item.name;
       if (parts(item.name).length > 11) mini.style.fontSize = ".76rem";
       contents.querySelector(".cart-line-name").textContent = "Trousse « " + item.name + " »";
-      contents.querySelector(".cart-line-options").textContent = fabrics[item.fabric].label + " · Fil " + threads[item.thread].label;
+      contents.querySelector(".cart-line-options").textContent = fabrics[item.fabric].label + " (" + item.supplierFabricCode + ") · Fil " + threads[item.thread].label + " · " + item.supplierThreadCode;
       contents.querySelector(".cart-line-qty").textContent = "Quantité : " + item.qty + " × " + euro(UNIT_PRICE_CENTS);
       contents.querySelector(".cart-line-total").textContent = euro(item.qty * UNIT_PRICE_CENTS);
       const edit = contents.querySelector(".cart-edit");
@@ -265,15 +263,16 @@
     const config = renderConfig({ showErrors: true });
     if (!config.nameResult.valid) { nameInput.focus(); return; }
     if (config.qty === null) { quantityInput.focus(); return; }
+    const supplierCodes = {supplierFabricCode: fabrics[config.fabric].supplierCode, supplierThreadCode: threads[config.thread].supplierCode};
     const updated = editId !== null;
     if (updated) {
       const old = cart.find(item => item.id === editId);
-      if (old) Object.assign(old, { fabric: config.fabric, thread: config.thread, qty: config.qty, name: config.name });
-      else cart.push({ id: nextId++, fabric: config.fabric, thread: config.thread, qty: config.qty, name: config.name });
+      if (old) Object.assign(old, { fabric: config.fabric, thread: config.thread, qty: config.qty, name: config.name, ...supplierCodes });
+      else cart.push({ id: nextId++, fabric: config.fabric, thread: config.thread, qty: config.qty, name: config.name, ...supplierCodes });
       editId = null;
     } else {
       // Each composition remains separately editable, even when two names match.
-      cart.push({ id: nextId++, fabric: config.fabric, thread: config.thread, qty: config.qty, name: config.name });
+      cart.push({ id: nextId++, fabric: config.fabric, thread: config.thread, qty: config.qty, name: config.name, ...supplierCodes });
     }
     renderConfig();
     renderCart();
@@ -289,8 +288,7 @@
     if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
   });
 
-  // One local image is enough for all four compositions. The original photograph
-  // is a generated concept, not a supplier photograph. Recolor only in the UI.
+  // The original photograph is a generated concept, not a supplier photograph.
   photo.onload = () => {
     try {
       const source = document.createElement("canvas");
