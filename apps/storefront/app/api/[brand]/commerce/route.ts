@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isBrandSlug } from "@/lib/brands";
-import { CommerceError, completeOrder, createCart, getCart, mutateCart, productByHandle, shippingOptions } from "@/lib/medusa";
+import { CommerceError, completeOrder, completePreparedCart, createCart, getCart, mutateCart, productByHandle, shippingOptions } from "@/lib/medusa";
 import { available, validQuantity } from "@/lib/format";
 import type { Address, Cart } from "@/lib/types";
 import {makeSession,readSession,signingSecret} from "@/lib/session";
+import {beginPayPal,paypalMode,verifyPayPalSession} from "@/lib/paypal";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 function diagnostic(status:number):string {
@@ -35,22 +36,44 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{brand:strin
     try{if(new URL(origin).host!==expectedHost)return NextResponse.json({error:"Cross-origin request rejected.",diagnostic_code:"origin_mismatch"},{status:403});}
     catch{return NextResponse.json({error:"Invalid origin.",diagnostic_code:"invalid_origin"},{status:403});}
   }
-  const cartName=`cart_${brand}`,orderName=`order_${brand}`;
+  const cartName=`cart_${brand}`,orderName=`order_${brand}`,paypalName=`paypal_${brand}`;
   let secret:string;
   try {secret=signingSecret()}catch{return NextResponse.json({error:"Storefront sessions are not configured.",diagnostic_code:"session_configuration"},{status:503});}
   let cart:Cart|null=null, cartId=readSession(req.cookies.get(cartName)?.value,brand,"cart",secret);
+  const activePayPalToken=readSession(req.cookies.get(paypalName)?.value,brand,"paypal",secret);
   const options={httpOnly:true,sameSite:"strict" as const,secure:process.env.STOREFRONT_SECURE_COOKIE==="true",path:"/",maxAge:60*60*24*7};
   function result(payload:unknown,replaceCart?:string,clearCart=false,orderId?:string){
-    const res=NextResponse.json(payload,{headers:{"Cache-Control":"no-store"}});
+    // Provider data is needed server-side only; keep it out of ordinary bag responses.
+    const safePayload=payload&&typeof payload==="object"&&"cart" in payload&&payload.cart
+      ? {...payload,cart:{...(payload.cart as Cart),payment_collection:(payload.cart as Cart).payment_collection?
+          {...(payload.cart as Cart).payment_collection,payment_sessions:(payload.cart as Cart).payment_collection?.payment_sessions?.map(({id,provider_id,status})=>({id,provider_id,status}))}:null}}
+      : payload;
+    const res=NextResponse.json(safePayload,{headers:{"Cache-Control":"no-store"}});
+    if(clearCart)res.cookies.set(paypalName,"",{...options,maxAge:0});
     if(replaceCart)res.cookies.set(cartName,makeSession(slug,"cart",replaceCart,secret),options);
     if(clearCart)res.cookies.set(cartName,"",{...options,maxAge:0});
     if(orderId)res.cookies.set(orderName,makeSession(slug,"order",orderId,secret),options);
     return res;
   }
+  function clearPayPal(res:NextResponse){
+    res.cookies.set(paypalName,"",{...options,maxAge:0});return res;
+  }
+  function checkReady(cart:Cart){
+    if(!cart.email||!cart.shipping_address||!cart.shipping_methods?.length||!cart.items?.length)
+      throw new CommerceError(400,"Complete the address and shipping steps first.");
+  }
+  function checkPayPalBody(body:Record<string,unknown>,allowed:string[]){
+    if(Object.keys(body).some(k=>!allowed.includes(k)))throw new CommerceError(400,"Unexpected PayPal test parameters.");
+  }
   try{
     if((await req.clone().text()).length>8192)throw new CommerceError(413,"Request too large.");
     const body=await req.json() as Record<string,unknown>;
     const action=body.action;
+    const mode=paypalMode();
+    if(typeof action==="string"&&action.startsWith("paypal-")){
+      if(!mode)throw new CommerceError(403,"PayPal sandbox checkout is disabled.");
+      if(!origin)throw new CommerceError(403,"PayPal sandbox requests require a same-origin browser request.");
+    }
     if(cartId&&idOk(cartId)){
       try{cart=await getCart(brand,cartId);}
       catch(e){if(e instanceof CommerceError&&e.status===404){cart=null;cartId=undefined;}else throw e;}
@@ -63,7 +86,16 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{brand:strin
       if(!variant||!available(variant))throw new CommerceError(409,"This variant is not available.");
       if(!cart){cart=await createCart(brand);cartId=cart.id;}
       cart=await mutateCart(brand,cart.id,"/line-items",{variant_id:variant.id,quantity:body.quantity});
-      return result({cart},cartId);
+      return clearPayPal(result({cart},cartId));
+    }
+    if(action==="paypal-cancel"){
+      checkPayPalBody(body,["action","token"]);
+      // No DELETE payment-session Store API exists. Cancel the signed browser
+      // state; the unapproved remote session is abandoned, not completed.
+      // A fresh start replaces that session, and no completion can use it.
+      if(body.token!==undefined&&(!idOk(body.token)||body.token!==activePayPalToken))
+        throw new CommerceError(409,"This PayPal test session is not associated with your browser.");
+      return clearPayPal(result({cart}));
     }
     if(!cart)throw new CommerceError(409,"Your bag is empty or has expired.");
     switch(action){
@@ -72,7 +104,7 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{brand:strin
         if(!idOk(body.lineId)||!cart.items?.some(i=>i.id===body.lineId))throw new CommerceError(400,"Invalid bag item.");
         if(action==="quantity"&&!validQuantity(body.quantity))throw new CommerceError(400,"Invalid quantity.");
         cart=await mutateCart(brand,cart.id,`/line-items/${body.lineId}`,{quantity:body.quantity},action==="remove"?"DELETE":"POST");
-        return result({cart});
+        return clearPayPal(result({cart}));
       }
       case "address": {
         const email=value(body.email,254);
@@ -80,7 +112,7 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{brand:strin
         if(!body.address||typeof body.address!=="object")throw new CommerceError(400,"Enter a shipping address.");
         const shipping_address=address(body.address as Record<string,unknown>);
         cart=await mutateCart(brand,cart.id,"",{email,shipping_address,billing_address:shipping_address});
-        return result({cart,...await shippingOptions(brand,cart.id)});
+        return clearPayPal(result({cart,...await shippingOptions(brand,cart.id)}));
       }
       case "shipping-options":
         return result({cart,...await shippingOptions(brand,cart.id)});
@@ -89,11 +121,31 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{brand:strin
         const {shipping_options}=await shippingOptions(brand,cart.id);
         if(!shipping_options.some(s=>s.id===body.optionId))throw new CommerceError(400,"This shipping option is no longer available.");
         cart=await mutateCart(brand,cart.id,"/shipping-methods",{option_id:body.optionId});
-        return result({cart});
+        return clearPayPal(result({cart}));
+      }
+      case "paypal-start":{
+        checkPayPalBody(body,["action","confirmDemo"]);
+        if(body.confirmDemo!==true||!mode)throw new CommerceError(400,"Confirm that this is a PayPal sandbox test.");
+        checkReady(cart);
+        const {token,approvalUrl}=await beginPayPal(brand,cart,mode,activePayPalToken);
+        const res=result({approvalUrl});
+        res.cookies.set(paypalName,makeSession(slug,"paypal",token,secret),options);
+        return res;
+      }
+      case "paypal-complete":{
+        checkPayPalBody(body,["action","token"]);
+        if(!mode||!idOk(body.token)||body.token!==activePayPalToken)
+          throw new CommerceError(409,"This PayPal test session is not associated with your browser.");
+        checkReady(cart);
+        verifyPayPalSession(cart,body.token,mode);
+        // The provider independently queries PayPal and authorizes only an
+        // approved, matching order. Redirect parameters cannot approve payment.
+        const order=await completePreparedCart(brand,cart.id);
+        return result({order:{id:order.id,display_id:order.display_id,total:order.total,currency_code:order.currency_code,status:order.status}},undefined,true,order.id);
       }
       case "complete":{
         if(body.confirmDemo!==true)throw new CommerceError(400,"Confirm that this is a simulated order.");
-        if(!cart.email||!cart.shipping_address||!cart.shipping_methods?.length||!cart.items?.length)throw new CommerceError(400,"Complete the address and shipping steps first.");
+        checkReady(cart);
         const order=await completeOrder(brand,cart);
         return result({order:{id:order.id,display_id:order.display_id,total:order.total,currency_code:order.currency_code,status:order.status}},undefined,true,order.id);
       }

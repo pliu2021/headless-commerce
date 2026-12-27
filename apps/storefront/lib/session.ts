@@ -1,6 +1,6 @@
 import {createHmac,timingSafeEqual} from "node:crypto";
 import type {BrandSlug} from "./brands";
-export type SessionPurpose="cart"|"order";
+export type SessionPurpose="cart"|"order"|"paypal";
 type Payload={v:1;brand:BrandSlug;purpose:SessionPurpose;id:string;exp:number};
 const maxAge=7*24*60*60*1000;
 const safeId=(value:string)=>/^[a-zA-Z0-9_-]{1,150}$/.test(value);

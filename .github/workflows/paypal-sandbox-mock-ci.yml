@@ -1,0 +1,43 @@
+name: PayPal local mock lifecycle (no external payments)
+on:
+  push:
+    branches: [paypal-sandbox-lab]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mock-paypal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - name: Install pinned dependencies and Chromium
+        run: |
+          npm install -g npm@11.21.3 --no-audit --no-fund
+          npm ci
+          npx playwright install --with-deps chromium
+          npm ci --prefix apps/commerce --no-fund
+          npm ci --prefix apps/commerce/runtime --no-fund
+          npm ci --prefix apps/storefront --no-fund
+      - name: Unit validation and TypeScript
+        run: |
+          npm run typecheck --prefix apps/commerce
+          npm run test:unit --prefix apps/commerce
+          npm run typecheck --prefix apps/storefront
+          npm run test --prefix apps/storefront
+      - name: Actual Medusa PostgreSQL and Next with strictly local PayPal simulator
+        run: bash scripts/demo-native.sh --paypal-test
+      - name: Upload sanitized test summaries only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paypal-mock-verification
+          path: |
+            .runtime/paypal-backend-evidence.json
+            .runtime/paypal-browser-summary.json
+          if-no-files-found: warn
+          include-hidden-files: true
+          retention-days: 7

@@ -1,4 +1,5 @@
 import { loadEnv, defineConfig } from '@medusajs/framework/utils'
+import { paypalOptions } from './src/modules/paypal-sandbox/config'
 
 loadEnv(process.env.NODE_ENV || 'development', process.cwd())
 
@@ -16,11 +17,14 @@ if (production) {
   if (process.env.JWT_SECRET === process.env.COOKIE_SECRET) throw new Error('Production secrets must differ')
 }
 
+const paypal = paypalOptions()
+
 // Single-process local validation. By design, no external payment, shipping,
 // analytics, or notification adapters are configured. Redis remains optional
 // until we configure/verify the production server-worker topology explicitly.
 module.exports = defineConfig({
   admin: { disable: process.env.ADMIN_DISABLED === "true" },
+  ...(paypal ? { modules: [{ resolve: '@medusajs/medusa/payment', options: { providers: [ { resolve: './src/modules/paypal-sandbox', id: 'sandbox', options: paypal } ] } }] } : {}),
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
     http: {

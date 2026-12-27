@@ -13,26 +13,41 @@ done
 # Use a dedicated test database directory for this process, avoiding interference
 # with other developer sessions; a caller can explicitly specify persistent PGDATA.
 export PGDATA="${PGDATA:-$ROOT/.runtime/postgres-db}"
-back_pid=''; front_pid=''
+back_pid=''; front_pid=''; mock_pid=''
+if [[ "${1:-}" == "--paypal-test" ]]; then
+  export PAYPAL_SANDBOX_MODE=mock PAYPAL_MOCK_TEST_CONTROL=true ADMIN_DISABLED=true
+  export PAYPAL_MOCK_PORT="${PAYPAL_MOCK_PORT:-9100}" PAYPAL_STOREFRONT_ORIGIN=http://127.0.0.1:3000
+  if [[ -n "${PAYPAL_SANDBOX_CLIENT_ID:-}${PAYPAL_SANDBOX_CLIENT_SECRET:-}${PAYPAL_SANDBOX_WEBHOOK_ID:-}" ]]; then echo 'Mock test rejects external sandbox credentials'; exit 1; fi
+  export PAYPAL_STATE_SECRET="$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))')"
+  export PAYPAL_MOCK_TOKEN="$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))')"
+  export PGDATA="${PAYPAL_TEST_PGDATA:-$ROOT/.runtime/paypal-mock-db-$(date +%s)}"
+  [[ "$PGDATA" == "$ROOT/.runtime/paypal-mock-db-"* ]] || { echo "Mock test database must stay under .runtime/paypal-mock-db-*"; exit 1; }
+fi
 cleanup() {
   [[ -z "$front_pid" ]] || kill "$front_pid" 2>/dev/null || true
   [[ -z "$back_pid" ]] || kill "$back_pid" 2>/dev/null || true
   [[ -z "$front_pid" ]] || wait "$front_pid" 2>/dev/null || true
   [[ -z "$back_pid" ]] || wait "$back_pid" 2>/dev/null || true
+  [[ -z "$mock_pid" ]] || kill "$mock_pid" 2>/dev/null || true
+  [[ -z "$mock_pid" ]] || wait "$mock_pid" 2>/dev/null || true
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-bash apps/commerce/scripts/start-native.sh >.runtime/backend.log 2>&1 & back_pid=$!
 wait_http() {
   local url="$1" pid="$2" log="$3"
-  for _ in $(seq 1 240); do
+  for _ in $(seq 1 600); do
     if curl --noproxy '*' -sf --max-time 2 "$url" >/dev/null; then return; fi
     if ! kill -0 "$pid" 2>/dev/null; then tail -80 "$log"; return 1; fi
     sleep 1
   done
   tail -80 "$log"; return 1
 }
+if [[ "${PAYPAL_SANDBOX_MODE:-off}" == mock ]]; then
+  node apps/commerce/scripts/paypal-mock.mjs >.runtime/paypal-mock.log 2>&1 & mock_pid=$!
+  wait_http "http://127.0.0.1:${PAYPAL_MOCK_PORT:-9100}/health" "$mock_pid" .runtime/paypal-mock.log
+fi
+bash apps/commerce/scripts/start-native.sh >.runtime/backend.log 2>&1 & back_pid=$!
 wait_http http://127.0.0.1:9000/health "$back_pid" .runtime/backend.log
 node scripts/import-demo-config.mjs .runtime/backend.log apps/storefront/.env.local
 if ! grep -q '^STOREFRONT_SESSION_SECRET=' apps/storefront/.env.local; then
@@ -45,7 +60,7 @@ if [[ "${DEMO_NEXT_DEV:-0}" == 1 ]]; then
 else
   (
     cd apps/storefront
-    npm run build
+    [[ "${DEMO_REUSE_NEXT_BUILD:-0}" == 1 && -f .next/standalone/server.js ]] || npm run build
     mkdir -p .next/standalone/public; cp -a public/. .next/standalone/public/
     mkdir -p .next/standalone/.next
     mkdir -p .next/standalone/.next/static; cp -a .next/static/. .next/standalone/.next/static/
@@ -54,7 +69,14 @@ else
 fi
 wait_http http://127.0.0.1:3000/orvel "$front_pid" .runtime/frontend.log
 echo "DEMO READY: ORVÉL http://127.0.0.1:3000/orvel | VEYRUN http://127.0.0.1:3000/veyrun"
-if [[ "${1:-}" == "--test" ]]; then
+if [[ "${1:-}" == "--paypal-test" ]]; then
+  [[ -d node_modules ]] || npm ci --no-fund
+  export DEMO_SEED_LOG="$ROOT/apps/commerce/runtime/data/seed.log"
+  export PAYPAL_TEST_EVIDENCE_FILE="$ROOT/.runtime/paypal-backend-evidence.json"
+  node apps/commerce/scripts/test-paypal.mjs
+  npm run test:e2e -- tests/paypal-browser.spec.ts
+  node scripts/summarize-browser-tests.mjs test-results/results.json .runtime/paypal-browser-summary.json
+elif [[ "${1:-}" == "--test" ]]; then
   [[ -d node_modules ]] || npm ci --no-fund
   npm run test:e2e
   [[ "${RUN_LIGHTHOUSE:-0}" != 1 ]] || npm run audit:lighthouse

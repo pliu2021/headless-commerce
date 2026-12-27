@@ -7,9 +7,10 @@ import {OrderSummary} from "./cart-view";
 import {Arrow} from "./chrome";
 import {money} from "@/lib/format";
 import type {Address,ShippingOption} from "@/lib/types";
+import type {PayPalMode} from "@/lib/paypal";
 const emptyAddress:Address={first_name:"",last_name:"",address_1:"",address_2:"",city:"",postal_code:"",country_code:"fr",phone:""};
 const testAddress:Address={first_name:"Demo",last_name:"Customer",address_1:"10 Rue de Démonstration",address_2:"",city:"Nantes",postal_code:"44000",country_code:"fr",phone:""};
-export function CheckoutView(){
+export function CheckoutView({paypalMode}:{paypalMode?:PayPalMode}){
  const {brand,cart,loading,busy,error,request,clearError}=useCart();
  const router=useRouter();
  const [fields,setFields]=useState<Address>(emptyAddress);
@@ -18,6 +19,7 @@ export function CheckoutView(){
  const [shipping,setShipping]=useState<ShippingOption[]>([]);
  const [optionId,setOptionId]=useState("");
  const [confirm,setConfirm]=useState(false);
+ const [paymentMethod,setPaymentMethod]=useState<"system"|"paypal">("system");
  const [placing,setPlacing]=useState(false);
  const [done,setDone]=useState(false);
  function change(k:keyof Address,v:string){setFields(f=>({...f,[k]:v}));}
@@ -32,8 +34,17 @@ export function CheckoutView(){
  async function complete(){
   if(!confirm||placing)return;
   setPlacing(true);clearError();
-  try{const d=await request({action:"complete",confirmDemo:true});if(d.order){setDone(true);router.replace(`/${brand}/order/${d.order.id}`);}}
-  catch{setPlacing(false);}
+  try{
+   if(paypalMode&&paymentMethod==="paypal"){
+    const d=await request({action:"paypal-start",confirmDemo:true});
+    // The BFF checks an exact sandbox or loopback origin, path and order token.
+    if(d.approvalUrl)window.location.assign(d.approvalUrl);
+    else throw new Error("PayPal sandbox approval destination is unavailable.");
+   }else{
+    const d=await request({action:"complete",confirmDemo:true});
+    if(d.order){setDone(true);router.replace(`/${brand}/order/${d.order.id}`);}
+   }
+  }catch{setPlacing(false);}
  }
  if(loading)return <div className="status-panel" role="status">Loading checkout…</div>;
  if(done)return <div className="status-panel" role="status">Order created. Opening confirmation…</div>;
@@ -63,9 +74,19 @@ export function CheckoutView(){
    {step===3&&<div className="checkout-form">
       <div className="form-heading"><h2>Review & test payment</h2><button className="text-link" onClick={()=>setStep(2)}>Edit delivery</button></div>
       <div className="review-block"><p className="eyebrow">Delivery</p><p>{fields.first_name} {fields.last_name}<br/>{fields.address_1}, {fields.postal_code} {fields.city}, France<br/>{email}</p></div>
-      <div className="review-block"><p className="eyebrow">Payment provider</p><p>Medusa system / manual payment</p><p className="fineprint muted">No charge, card, bank details or external provider.</p></div>
+      <div className="review-block">
+       <p className="eyebrow">Payment provider</p>
+       {paypalMode?<fieldset>
+        <legend className="fineprint muted">Choose a simulated payment method.</legend>
+        <label className="shipping-choice"><input type="radio" name="payment" value="system" checked={paymentMethod==="system"} onChange={()=>{setPaymentMethod("system");setConfirm(false);}} data-testid="payment-system"/><span>Medusa system / manual payment</span></label>
+        <label className="shipping-choice"><input type="radio" name="payment" value="paypal" checked={paymentMethod==="paypal"} onChange={()=>{setPaymentMethod("paypal");setConfirm(false);}} data-testid="payment-paypal"/><span>PayPal {paypalMode==="mock"?"local simulator":"sandbox test"}</span></label>
+       </fieldset>:<p>Medusa system / manual payment</p>}
+       {paymentMethod==="paypal"&&paypalMode
+        ?<p className="fineprint muted" data-testid="paypal-disclaimer">{paypalMode==="mock"?"Local PayPal API simulator only; no external PayPal request.":"Official PayPal sandbox only; use a sandbox buyer identity, never your real PayPal login."} No real charge or shipment.</p>
+        :<p className="fineprint muted">No charge, card, bank details or external provider.</p>}
+      </div>
       <label className="confirm-demo"><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)} data-testid="confirm-demo"/><span>I understand this will create a simulated order in the development database, with no real payment or shipment.</span></label>
-      <button className="primary-button full" disabled={!confirm||busy||placing} onClick={complete} data-testid="place-demo-order">{placing?"Creating order…":"Place simulated order"} <Arrow/></button>
+      <button className="primary-button full" disabled={!confirm||busy||placing} onClick={complete} data-testid="place-demo-order">{paymentMethod==="paypal"&&paypalMode?(placing?"Opening sandbox approval…":"Continue to PayPal test"):(placing?"Creating order…":"Place simulated order")} <Arrow/></button>
    </div>}
    {error&&<p role="alert" className="error-message">{error}</p>}
   </div>
