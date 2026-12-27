@@ -25,6 +25,10 @@ bash scripts/demo-native.sh
 
 See the [development runbook](docs/RUNBOOK.md) for prerequisites, test commands, safe environment configuration, fallback Chromium and known limitations. Docker Compose was independently verified on the GitHub-hosted Ubuntu runner: [successful CI run 52113126850](https://github.com/pliu2021/headless-commerce/actions/runs/52113126850) for [commit 7059d86](https://github.com/pliu2021/headless-commerce/commit/7059d869850022be3186e3722fa177deb86e09bf). The cloud computer has no Docker daemon, so its native fallback is also independently verified.
 
+## Optional PayPal sandbox integration (development)
+
+See [sandbox-only provider and local test runbook](docs/PAYPAL_SANDBOX.md). The default provider is unchanged. The optional local simulator never contacts PayPal; real sandbox use requires separate private test credentials and verification. Live payments remain forbidden.
+
 ## Technology and verification
 
 - Medusa 2.25.5, PostgreSQL 17, Next.js 16.5.3 + TypeScript + Tailwind, two sales channels with separate Store keys, `pp_system_default` synthetic payments.

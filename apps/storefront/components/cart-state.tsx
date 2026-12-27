@@ -2,7 +2,7 @@
 import { createContext,useCallback,useContext,useEffect,useRef,useState, type ReactNode } from "react";
 import type { BrandSlug } from "@/lib/brands";
 import type { Cart, Order, ShippingOption } from "@/lib/types";
-type Response={cart?:Cart|null;shipping_options?:ShippingOption[];order?:Order;error?:string};
+type Response={cart?:Cart|null;shipping_options?:ShippingOption[];order?:Order;approvalUrl?:string;error?:string};
 type Context={cart:Cart|null;loading:boolean;ready:boolean;busy:boolean;error:string|null;brand:BrandSlug;request:(action:Record<string,unknown>)=>Promise<Response>;clearError:()=>void};
 const CartContext=createContext<Context|null>(null);
 export function CartProvider({brand,children}:{brand:BrandSlug;children:ReactNode}){

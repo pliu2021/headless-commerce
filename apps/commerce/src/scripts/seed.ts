@@ -1,10 +1,11 @@
+import { modeFromEnv, PAYPAL_PROVIDER_ID } from "../modules/paypal-sandbox/config";
 import { ExecArgs } from "@medusajs/framework/types";
 import { ContainerRegistrationKeys, Modules, ProductStatus } from "@medusajs/framework/utils";
 import {
   createApiKeysWorkflow, createInventoryLevelsWorkflow, createProductsWorkflow,
   createRegionsWorkflow, createSalesChannelsWorkflow, createShippingOptionsWorkflow,
   createShippingProfilesWorkflow, createStockLocationsWorkflow, createTaxRegionsWorkflow,
-  linkSalesChannelsToApiKeyWorkflow, linkSalesChannelsToStockLocationWorkflow, updateStoresWorkflow,
+  linkSalesChannelsToApiKeyWorkflow, linkSalesChannelsToStockLocationWorkflow, updateStoresWorkflow, updateRegionsWorkflow,
 } from "@medusajs/medusa/core-flows";
 
 // Fictional design brands. No real goods, payments, fulfillment, or external providers.
@@ -45,10 +46,13 @@ export default async function seedDemoData({ container }: ExecArgs) {
     selector: { id: store.id }, update: { name: "Two Brand Lab", supported_currencies: [{ currency_code: "eur", is_default: true }], default_sales_channel_id: channelMap.orvel }
   }});
 
+  const paymentProviders = ["pp_system_default", ...(modeFromEnv() === "off" ? [] : [PAYPAL_PROVIDER_ID])];
   let [region] = await regionService.listRegions({ name: "France" });
   if (!region) {
-    const created = await createRegionsWorkflow(container).run({ input: { regions: [{ name: "France", currency_code: "eur", countries: ["fr"], payment_providers: ["pp_system_default"] }] } });
+    const created = await createRegionsWorkflow(container).run({ input: { regions: [{ name: "France", currency_code: "eur", countries: ["fr"], payment_providers: paymentProviders }] } });
     region = created.result[0];
+  } else {
+    await updateRegionsWorkflow(container).run({ input: {selector:{id:region.id}, update:{payment_providers:paymentProviders}} });
   }
   if (!(await taxService.listTaxRegions({ country_code: "fr" })).length) {
     await createTaxRegionsWorkflow(container).run({ input: [{ country_code: "fr", provider_id: "tp_system" }] });
@@ -121,7 +125,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
   }
 
   // Publishable API keys are intended for public Store API requests, NOT admin access.
-  log.info("Demo catalog seed complete; no actual commerce integrations enabled.");
+  log.info("Demo catalog seed complete; payment mode " + modeFromEnv() + "; no live commerce integrations enabled.");
   console.log("DEMO_CONFIG=" + JSON.stringify({MEDUSA_PUBLISHABLE_KEY_ORVEL: publicKeys.orvel, MEDUSA_PUBLISHABLE_KEY_VEYRUN: publicKeys.veyrun, MEDUSA_REGION_ID: region.id, MEDUSA_SALES_CHANNEL_ID_ORVEL: channelMap.orvel, MEDUSA_SALES_CHANNEL_ID_VEYRUN: channelMap.veyrun}));
   console.log("DEMO_CONTRACT=" + JSON.stringify({ region_id: region.id, currency_code: "eur", country_code: "fr", sales_channels: channelMap, publishable_keys: publicKeys, shipping: shipping.map(o => ({name:o.name, price:o.amount})), products: catalog.map(p => ({handle:p.handle, price:p.price, variants:p.colors})) }));
 }

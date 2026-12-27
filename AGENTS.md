@@ -20,7 +20,7 @@ This is a user-authorized, long-term open-source development project. The curren
 - Commerce backend is the source of truth for products, variants, stock, price, shipment options, cart, and orders. No fake checkout is considered a successful real API verification.
 - Single native PostgreSQL/Medusa/Next runtime can be exercised with scripts/demo-native.sh --test if Docker is unavailable. Standard alternative scripts/demo-compose.sh. Run actual E2E and backend lifecycle checks; do not conflate script presence with test success.
 - Storefront brand identity lives in apps/storefront/lib/brands.ts and design tokens, not duplicated transaction flows. New brands need a seeded channel/key/catalog and original art; channel separation is not a full tenant-security boundary.
-- Keep explicit development noindex, localhost binding, mock provider, signed cart cookies, origin and ownership checks. Preserve guardrails under improvements.
+- Keep explicit development noindex, localhost binding, mock provider, signed cart cookies, origin and ownership checks. The user authorized optional PayPal sandbox-only testing, not live credentials/transactions, merchant products, banking or withdrawal. Keep provider off by default; local mock never calls PayPal. Do not represent a mock test as real sandbox verification. Preserve guardrails under improvements.
 - Add tests for modifications, report real results and unverified portions, and update docs/evidence. CI on the standard public Ubuntu runner is free; no larger runner or paid service.
 
 The owner's original constraints precede all later guesses. No formal production deployment plan or action until the owner confirms the verification results.
