@@ -1,0 +1,48 @@
+name: LISERELLE integrated mock payment and invoice
+on:
+  push:
+    branches: [liserelle-sandbox-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.runtime/cache/ms-playwright
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - name: Install pinned dependencies and Chromium
+        run: |
+          npm install -g npm@11.21.3 --no-audit --no-fund
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y poppler-utils
+          npm ci --prefix apps/commerce --no-fund
+          npm ci --prefix apps/commerce/runtime --no-fund
+          npm ci --prefix apps/storefront --no-fund
+      - name: Unit validation and TypeScript
+        run: |
+          npm run typecheck --prefix apps/commerce
+          npm run test:unit --prefix apps/commerce
+          npm run typecheck --prefix apps/storefront
+          npm run lint --prefix apps/storefront
+          npm run test --prefix apps/storefront
+      - name: Real PostgreSQL Medusa Next strictly-local mock payment and invoice
+        run: bash scripts/demo-native.sh --liserelle-test
+      - name: Upload only synthetic verification results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: liserelle-verification
+          path: |
+            docs/evidence/liserelle/
+            .runtime/paypal-backend-evidence.json
+            .runtime/paypal-browser-summary.json
+          if-no-files-found: warn
+          include-hidden-files: true
+          retention-days: 7

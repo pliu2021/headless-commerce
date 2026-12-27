@@ -1,4 +1,4 @@
-export type BrandSlug = "orvel" | "veyrun";
+export type BrandSlug = "orvel" | "veyrun" | "liserelle";
 type Visual = { handle: string; name: string; editorial: string; short: string; art: string; alt: string; spec: string[] };
 export type Brand = {
   slug: BrandSlug; name: string; wordmark: string; tagline: string; label: string;
@@ -38,7 +38,14 @@ const veyrun: Brand = {
   ],
   note:"Concept equipment • No physical goods", other:"orvel"
 };
-export const brands = { orvel, veyrun };
-export function isBrandSlug(value: string): value is BrandSlug { return value === "orvel" || value === "veyrun" }
+const liserelle: Brand = {
+ slug:"liserelle",name:"LISERELLE",wordmark:"LISERELLE",tagline:"Atelier de personnalisation",label:"L’ESPRIT DE L’ATELIER",
+ headline:["Une trousse.","Une signature."],introduction:"Inspirée du geste artisanal, la trousse se compose à la commande. Des rayures délicates, un prénom, un fil choisi avec soin.",
+ collectionTitle:"Votre trousse brodée.",collectionDescription:"Composez une attention singulière.",storyHeadline:"Le soin du détail. Le plaisir du sur-mesure.",storyBody:"Une attention pensée pour une personne, pas pour tout le monde.",storyNumber:"01",heroCaption:"APERÇU EN DIRECT",note:"Prototype · Aucun paiement réel",other:"orvel",
+ visuals:[{handle:"liserelle-personalized-pouch",name:"Trousse brodée personnalisée",editorial:"Une trousse. Une signature.",short:"Rose rayé · Réf. Red",art:"/liserelle/pouch-base.webp",alt:"Illustration originale de trousse rose rayée",spec:["26,5 × 17 × 6,5 cm · Dimensions fournisseur","26 teintes du nuancier (approximatives)","Prénom de 1 à 16 caractères"]}]
+};
+export const brandSlugs = ["orvel","veyrun","liserelle"] as const;
+export const brands = { orvel, veyrun, liserelle };
+export function isBrandSlug(value: string): value is BrandSlug { return Object.hasOwn(brands,value) }
 export function getBrand(value: BrandSlug): Brand { return brands[value]; }
 export function visualFor(brand: BrandSlug, handle: string) { return brands[brand].visuals.find(v=>v.handle===handle); }

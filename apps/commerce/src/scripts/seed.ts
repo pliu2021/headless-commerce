@@ -1,10 +1,11 @@
+import { modeFromEnv, PAYPAL_PROVIDER_ID } from "../modules/paypal-sandbox/config";
 import { ExecArgs } from "@medusajs/framework/types";
 import { ContainerRegistrationKeys, Modules, ProductStatus } from "@medusajs/framework/utils";
 import {
   createApiKeysWorkflow, createInventoryLevelsWorkflow, createProductsWorkflow,
   createRegionsWorkflow, createSalesChannelsWorkflow, createShippingOptionsWorkflow,
   createShippingProfilesWorkflow, createStockLocationsWorkflow, createTaxRegionsWorkflow,
-  linkSalesChannelsToApiKeyWorkflow, linkSalesChannelsToStockLocationWorkflow, updateStoresWorkflow,
+  linkSalesChannelsToApiKeyWorkflow, linkSalesChannelsToStockLocationWorkflow, updateStoresWorkflow, updateRegionsWorkflow,
 } from "@medusajs/medusa/core-flows";
 
 // Fictional design brands. No real goods, payments, fulfillment, or external providers.
@@ -14,6 +15,7 @@ const catalog = [
   { brand: "orvel", handle: "orvel-form-dock", title: "Form Dock", subtitle: "Your daily ritual, elevated", description: "An anodized aluminum desktop dock for one simple, beautifully considered place to keep your essentials.", price: 89, colors: ["Silver", "Graphite"], weight: 480 },
   { brand: "veyrun", handle: "veyrun-traverse-28", title: "Traverse 28", subtitle: "28-litre all-terrain pack", description: "Balanced carry and streamlined access for long days beyond the marked trail. Technical ripstop and a clean, versatile form.", price: 169, colors: ["Moss", "Slate"], weight: 780 },
   { brand: "veyrun", handle: "veyrun-meridian-shell", title: "Meridian Shell", subtitle: "Lightweight weather protection", description: "A versatile protective shell engineered for movement under changing skies. Minimal detailing and articulation for layered comfort.", price: 259, colors: ["Alpine", "Ember"], weight: 360 },
+  { brand: "liserelle", handle: "liserelle-personalized-pouch", title: "Trousse brodée personnalisée", subtitle: "Rose rayé · Référence Red", description: "Concept de trousse personnalisée, dimensions fournisseur 26,5 × 17 × 6,5 cm. Démonstration uniquement.", price: 32.90, colors: ["Red"], weight: 150 },
   { brand: "veyrun", handle: "veyrun-ridge-flask", title: "Ridge Flask", subtitle: "750 ml insulated flask", description: "A durable insulated flask with a compact profile, made for slow mornings, remote ridgelines and everyday repetition.", price: 45, colors: ["Slate", "Sand"], weight: 380 },
 ] as const;
 
@@ -33,7 +35,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
 
   const [store] = await storeService.listStores();
   const channelMap: Record<string, string> = {};
-  for (const [brand, title] of [["orvel", "ORVÉL"], ["veyrun", "VEYRUN"]]) {
+  for (const [brand, title] of [["orvel", "ORVÉL"], ["veyrun", "VEYRUN"], ["liserelle", "LISERELLE"]]) {
     let [channel] = await sc.listSalesChannels({ name: title });
     if (!channel) {
       const created = await createSalesChannelsWorkflow(container).run({ input: { salesChannelsData: [{ name: title }] } });
@@ -42,13 +44,16 @@ export default async function seedDemoData({ container }: ExecArgs) {
     channelMap[brand] = channel.id;
   }
   await updateStoresWorkflow(container).run({ input: {
-    selector: { id: store.id }, update: { name: "Two Brand Lab", supported_currencies: [{ currency_code: "eur", is_default: true }], default_sales_channel_id: channelMap.orvel }
+    selector: { id: store.id }, update: { name: "Three Brand Lab", supported_currencies: [{ currency_code: "eur", is_default: true }], default_sales_channel_id: channelMap.orvel }
   }});
 
+  const paymentProviders = ["pp_system_default", ...(modeFromEnv() === "off" ? [] : [PAYPAL_PROVIDER_ID])];
   let [region] = await regionService.listRegions({ name: "France" });
   if (!region) {
-    const created = await createRegionsWorkflow(container).run({ input: { regions: [{ name: "France", currency_code: "eur", countries: ["fr"], payment_providers: ["pp_system_default"] }] } });
+    const created = await createRegionsWorkflow(container).run({ input: { regions: [{ name: "France", currency_code: "eur", countries: ["fr"], payment_providers: paymentProviders }] } });
     region = created.result[0];
+  } else {
+    await updateRegionsWorkflow(container).run({ input: {selector:{id:region.id}, update:{payment_providers:paymentProviders}} });
   }
   if (!(await taxService.listTaxRegions({ country_code: "fr" })).length) {
     await createTaxRegionsWorkflow(container).run({ input: [{ country_code: "fr", provider_id: "tp_system" }] });
@@ -87,7 +92,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
   }
 
   const publicKeys: Record<string, string> = {};
-  for (const brand of ["orvel", "veyrun"]) {
+  for (const brand of ["orvel", "veyrun", "liserelle"]) {
     let [key] = await apiKeyService.listApiKeys({ title: `${brand} demo storefront`, type: "publishable" });
     if (!key) {
       const created = await createApiKeysWorkflow(container).run({ input: { api_keys: [{ title: `${brand} demo storefront`, type: "publishable", created_by: "" }] } });
@@ -121,7 +126,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
   }
 
   // Publishable API keys are intended for public Store API requests, NOT admin access.
-  log.info("Demo catalog seed complete; no actual commerce integrations enabled.");
-  console.log("DEMO_CONFIG=" + JSON.stringify({MEDUSA_PUBLISHABLE_KEY_ORVEL: publicKeys.orvel, MEDUSA_PUBLISHABLE_KEY_VEYRUN: publicKeys.veyrun, MEDUSA_REGION_ID: region.id, MEDUSA_SALES_CHANNEL_ID_ORVEL: channelMap.orvel, MEDUSA_SALES_CHANNEL_ID_VEYRUN: channelMap.veyrun}));
+  log.info("Demo catalog seed complete; payment mode " + modeFromEnv() + "; no live commerce integrations enabled.");
+  console.log("DEMO_CONFIG=" + JSON.stringify({MEDUSA_PUBLISHABLE_KEY_ORVEL: publicKeys.orvel, MEDUSA_PUBLISHABLE_KEY_VEYRUN: publicKeys.veyrun, MEDUSA_PUBLISHABLE_KEY_LISERELLE: publicKeys.liserelle, MEDUSA_REGION_ID: region.id, MEDUSA_SALES_CHANNEL_ID_ORVEL: channelMap.orvel, MEDUSA_SALES_CHANNEL_ID_VEYRUN: channelMap.veyrun, MEDUSA_SALES_CHANNEL_ID_LISERELLE: channelMap.liserelle}));
   console.log("DEMO_CONTRACT=" + JSON.stringify({ region_id: region.id, currency_code: "eur", country_code: "fr", sales_channels: channelMap, publishable_keys: publicKeys, shipping: shipping.map(o => ({name:o.name, price:o.amount})), products: catalog.map(p => ({handle:p.handle, price:p.price, variants:p.colors})) }));
 }

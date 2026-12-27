@@ -1,6 +1,6 @@
 import "server-only";
 import { BrandSlug, getBrand } from "./brands";
-import type { Cart, Order, Product, Region, ShippingOption } from "./types";
+import type { Cart, Order, PaymentCollection, Product, Region, ShippingOption } from "./types";
 const backend=()=>process.env.MEDUSA_BACKEND_URL?.replace(/\/$/,"")||"http://127.0.0.1:9000";
 export class CommerceError extends Error {
   constructor(public status:number,message:string) { super(message); this.name="CommerceError"; }
@@ -46,7 +46,7 @@ export async function productByHandle(brand:BrandSlug,handle:string) {
   if(!getBrand(brand).visuals.some(v=>v.handle===handle))return null;
   const {products}=await catalog(brand); return products.find(p=>p.handle===handle)||null;
 }
-export const CART_FIELDS = "+items.total";
+export const CART_FIELDS = "+items.total,+items.metadata";
 export async function getCart(brand:BrandSlug,id:string):Promise<Cart>{
   const {cart}=await medusa<{cart:Cart}>(brand,`/store/carts/${encodeURIComponent(id)}?fields=${encodeURIComponent(CART_FIELDS)}`);
   if(cart.completed_at)throw new CommerceError(404,"This cart has been completed.");
@@ -65,18 +65,25 @@ export async function mutateCart(brand:BrandSlug,id:string,pathSuffix:string,pay
 export function shippingOptions(brand:BrandSlug,id:string) {
   return medusa<{shipping_options:ShippingOption[]}>(brand,`/store/shipping-options?cart_id=${encodeURIComponent(id)}`);
 }
-export async function completeOrder(brand:BrandSlug,cart:Cart):Promise<Order> {
-  const id=cart.id;
-  let collection=cart.payment_collection?.id;
-  if(!collection){
-    const res=await medusa<{payment_collection:{id:string}}>(brand,"/store/payment-collections",{method:"POST",body:JSON.stringify({cart_id:id})});
-    collection=res.payment_collection.id;
-  }
-  // Development-only payment provider (Medusa internal system provider).
-  if(!cart.payment_collection?.payment_sessions?.some(s=>s.provider_id==="pp_system_default")){
-    await medusa(brand,`/store/payment-collections/${encodeURIComponent(collection)}/payment-sessions`,{method:"POST",body:JSON.stringify({provider_id:"pp_system_default",data:{}})});
-  }
-  const res=await medusa<{type:string;order?:Order;error?:{message?:string}}>(brand,`/store/carts/${encodeURIComponent(id)}/complete`,{method:"POST"});
+export async function ensurePaymentCollection(brand:BrandSlug,cart:Cart):Promise<string> {
+  if(cart.payment_collection?.id)return cart.payment_collection.id;
+  const {payment_collection}=await medusa<{payment_collection:PaymentCollection}>(brand,"/store/payment-collections",{method:"POST",body:JSON.stringify({cart_id:cart.id})});
+  return payment_collection.id;
+}
+export async function createPaymentSession(brand:BrandSlug,collection:string,providerId:string,data:Record<string,unknown>={}):Promise<PaymentCollection> {
+  const {payment_collection}=await medusa<{payment_collection:PaymentCollection}>(brand,`/store/payment-collections/${encodeURIComponent(collection)}/payment-sessions`,{method:"POST",body:JSON.stringify({provider_id:providerId,data})});
+  return payment_collection;
+}
+export async function completePreparedCart(brand:BrandSlug,cartId:string):Promise<Order> {
+  const res=await medusa<{type:string;order?:Order;error?:{message?:string}}>(brand,`/store/carts/${encodeURIComponent(cartId)}/complete`,{method:"POST"});
   if(res.type!=="order"||!res.order)throw new CommerceError(409,res.error?.message?.slice(0,180)||"The cart could not be completed. Review checkout details.");
   return res.order;
+}
+export async function completeOrder(brand:BrandSlug,cart:Cart):Promise<Order> {
+  const collection=await ensurePaymentCollection(brand,cart);
+  // Development-only payment provider (Medusa internal system provider).
+  if(!cart.payment_collection?.payment_sessions?.some(s=>s.provider_id==="pp_system_default")){
+    await createPaymentSession(brand,collection,"pp_system_default");
+  }
+  return completePreparedCart(brand,cart.id);
 }

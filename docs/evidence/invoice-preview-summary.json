@@ -1,0 +1,53 @@
+{
+  "test_only": true,
+  "checks": [
+    {
+      "name": "real Medusa system-order creation",
+      "passed": true,
+      "total": 357,
+      "currency": "eur"
+    },
+    {
+      "name": "no session denied",
+      "passed": true
+    },
+    {
+      "name": "forged order ID denied",
+      "passed": true
+    },
+    {
+      "name": "wrong order denied",
+      "passed": true
+    },
+    {
+      "name": "wrong brand denied",
+      "passed": true
+    },
+    {
+      "name": "tampered session denied",
+      "passed": true
+    },
+    {
+      "name": "actual PDF text and amount reconciliation",
+      "passed": true,
+      "gross": 357,
+      "net": 357,
+      "tax": 0,
+      "shipping": 8,
+      "pdf_sha256": "4ed0c5962fad3afa1a011a59ac868adf75adb1a0368496270b4e3c76a4504887",
+      "pdf_bytes": 2561
+    },
+    {
+      "name": "parallel retries are byte-identical",
+      "passed": true
+    },
+    {
+      "name": "real system refund preserves immutable issued original",
+      "passed": true
+    },
+    {
+      "name": "real system refund before issuance blocked",
+      "passed": true
+    }
+  ]
+}

@@ -11,6 +11,7 @@ export function BagIcon(){
 export function Header({brand}:{brand:Brand}){
   const {cart}=useCart();
   const count=cart?.items?.reduce((sum,item)=>sum+item.quantity,0)||0;
+  if(brand.slug==="liserelle")return <header className="masthead"><div className="masthead-inner"><Link href="/liserelle" className="brand" aria-label="Liserelle, accueil">LISERELLE<span>ATELIER DE PERSONNALISATION</span></Link><span className="edition">ÉDITION PRIVÉE · DÉMONSTRATION</span><Link href="/liserelle/cart" className="bag-toggle" data-testid="cart-link"><BagIcon/><span>Panier <span className="bag-count">{count}</span></span></Link></div></header>;
   return <header className="site-header">
     <Link href={`/${brand.slug}`} className="wordmark" aria-label={`${brand.name} homepage`}>{brand.wordmark}</Link>
     <nav aria-label="Primary navigation" className="main-nav">
@@ -21,6 +22,7 @@ export function Header({brand}:{brand:Brand}){
   </header>
 }
 export function Footer({brand}:{brand:Brand}){
+  if(brand.slug==="liserelle")return <footer className="footer"><div><Link href="/liserelle" className="footer-brand">LISERELLE</Link><span>Un prénom, une attention.</span></div><p>Prototype privé · France · 2026</p></footer>;
   return <footer className="site-footer">
     <div><Link href={`/${brand.slug}`} className="wordmark">{brand.wordmark}</Link><p className="footer-tagline">{brand.tagline}</p></div>
     <div><p className="eyebrow">Explore</p><Link href={`/${brand.slug}/collection`}>Collection</Link><Link href={`/${brand.slug}#story`}>{brand.slug==="orvel"?"Our studio":"Field notes"}</Link></div>

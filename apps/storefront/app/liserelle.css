@@ -1,0 +1,230 @@
+/* Scoped migration of the approved original LISERELLE concept; source remains unchanged. */
+.brand-liserelle {
+  color-scheme:light;
+  --bg:#fbf8f6;
+  --ink:#2f2529;
+  --muted:#715f66;
+  --accent:#693947;
+  --accent-hover:#542d3a;
+  --line:#e3d9d9;
+  --focus:#7c4658;
+  --serif:"Baskerville","Palatino Linotype",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+.brand-liserelle *{box-sizing:border-box}
+.brand-liserelle{scroll-behavior:smooth}
+.brand-liserelle{margin:0;color:var(--ink);background:var(--bg);font:400 1rem/1.55 var(--sans);-webkit-font-smoothing:antialiased;}
+.brand-liserelle a{color:inherit;text-decoration:none}
+.brand-liserelle button,.brand-liserelle input{font:inherit;color:inherit}
+.brand-liserelle button{cursor:pointer}
+.brand-liserelle button:focus-visible,.brand-liserelle a:focus-visible,.brand-liserelle input:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+.brand-liserelle button:disabled{cursor:not-allowed;opacity:.5}
+.brand-liserelle .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.brand-liserelle .skip{position:absolute;top:-150px;left:1rem;background:#fff;padding:1rem;z-index:20}
+.brand-liserelle .skip:focus{top:1rem}
+.brand-liserelle .masthead{border-bottom:1px solid var(--line);background:var(--bg)}
+.brand-liserelle .masthead-inner{max-width:1390px;padding:1.55rem 4.7rem 1.35rem;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.brand-liserelle .brand{font-family:var(--serif);font-size:clamp(1.7rem,2.1vw,2.25rem);line-height:1;letter-spacing:.13em;font-weight:500;white-space:nowrap}
+.brand-liserelle .brand span{display:block;font:600 .68rem/1.3 var(--sans);letter-spacing:.14em;color:var(--muted);margin:.55rem 0 0 .1rem}
+.brand-liserelle .edition{font-size:.76rem;letter-spacing:.13em;color:var(--muted);font-weight:500;margin-inline-end:auto;margin-inline-start:1rem}
+.brand-liserelle .bag-toggle{border:0;background:transparent;display:flex;align-items:center;gap:.55rem;padding:.65rem 0 .65rem .6rem;font-weight:550;font-size:.95rem;min-height:44px}
+.brand-liserelle .bag-count{margin-left:.35rem;color:var(--accent);border-radius:1rem;background:#f0e2e4;min-width:1.45rem;padding:.13rem .38rem;font-size:.8rem;display:inline-block;text-align:center}
+.brand-liserelle main{max-width:1390px;margin:0 auto}
+.brand-liserelle .product-grid{padding:3rem 4.7rem 3.35rem;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.84fr);grid-template-areas:"visual intro" "visual config";gap:1.1rem clamp(2.1rem,5vw,5.75rem);align-items:start}
+.brand-liserelle .product-intro{grid-area:intro;padding-top:.45rem}
+.brand-liserelle .eyebrow{font-size:.79rem;letter-spacing:.17em;font-weight:650;color:var(--accent);margin:0 0 .78rem}
+.brand-liserelle h1,.brand-liserelle h2,.brand-liserelle h3,.brand-liserelle p{margin-top:0}
+.brand-liserelle h1{font:400 clamp(2.4rem,4.2vw,4.55rem)/.99 var(--serif);letter-spacing:-.043em;margin:0 0 1.12rem;color:#36272f}
+.brand-liserelle .price-line{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:.75rem}
+.brand-liserelle .price{font-size:1.23rem;font-weight:600;letter-spacing:-.015em}
+.brand-liserelle .demo-label{font-size:.8rem;color:var(--muted)}
+.brand-liserelle .lede{margin:0;color:#6b5b61;font-size:1rem;line-height:1.58;max-width:30rem}
+.brand-liserelle .product-visual{margin:0;grid-area:visual;min-width:0;position:sticky;top:1.3rem}
+.brand-liserelle .photo-stage{background:#eee5df;border:1px solid #e8dfdb;overflow:hidden;position:relative;isolation:isolate;border-radius:4px;}
+.brand-liserelle .image-surface{width:100%;aspect-ratio:1/1;position:relative;background:radial-gradient(ellipse at 42% 33%,#fbf8f3 0%,#f2e9e2 65%,#ede2dc 100%);overflow:hidden}
+.brand-liserelle .fallback-render,.brand-liserelle .pouch-photo,.brand-liserelle .embroidery-overlay{position:absolute;inset:0;width:100%;height:100%;display:block}
+.brand-liserelle .pouch-photo{object-fit:fill;opacity:0}
+.brand-liserelle .image-surface.has-photo .fallback-render{visibility:hidden}
+.brand-liserelle .image-surface.has-photo .pouch-photo{opacity:1}
+.brand-liserelle .embroidery-overlay{pointer-events:none}
+.brand-liserelle .embroidery-layer{font-family:"URW Chancery L","Apple Chancery","Palatino Linotype",Georgia,serif;font-style:italic;font-weight:600;letter-spacing:1px;}
+.brand-liserelle .preview-mark{position:absolute;z-index:2;top:1.2rem;left:1.2rem;display:flex;align-items:center;gap:.44rem;padding:.52rem .68rem;background:rgba(251,248,246,.92);font-size:.69rem;color:#56424a;letter-spacing:.12em;font-weight:600;border-radius:2px;box-shadow:0 1px 5px #70596012}
+.brand-liserelle .preview-dot{width:.48rem;height:.48rem;background:#7a4557;border-radius:50%}
+.brand-liserelle .stage-label{z-index:2;position:absolute;left:1.35rem;bottom:1.2rem;padding:.45rem .7rem;background:rgba(251,248,246,.88);color:#614b56;font-size:.82rem;border-radius:2px}
+.brand-liserelle .stage-label span:nth-child(2){color:#9e8d96;margin:0 .2rem}
+.brand-liserelle .caption{display:flex;justify-content:space-between;gap:.8rem;font-size:.82rem;line-height:1.5;color:var(--muted);margin:.85rem 0 0;}
+.brand-liserelle .caption span:last-child{text-align:right}
+.brand-liserelle .visual-footer{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);margin-top:1.5rem;padding-top:1rem;color:#8a7079;letter-spacing:.14em;font-size:.67rem;font-weight:650}
+.brand-liserelle .customiser{grid-area:config;min-width:0;border-top:1px solid var(--line);padding-top:1.15rem}
+.brand-liserelle .field{border:0;margin:0 0 1.3rem;padding:0;min-width:0}
+.brand-liserelle .field legend,.brand-liserelle .label-row{font-size:.96rem;font-weight:650;line-height:1.35;width:100%;padding:0;margin-bottom:.75rem}
+.brand-liserelle .label-row{display:flex;justify-content:space-between;align-items:center;gap:.65rem}
+.brand-liserelle .label-row span,.brand-liserelle .selection{font-size:.85rem;font-weight:450;color:var(--muted)}
+.brand-liserelle .selection{margin-left:.48rem}
+.brand-liserelle .selection::before{content:"·";margin-right:.48rem;color:#a59197}
+.brand-liserelle .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:.8rem;row-gap:.6rem;align-items:start;max-width:31rem}
+.brand-liserelle .swatch{position:relative;display:flex;align-items:center;flex-direction:column;gap:.3rem;cursor:pointer;min-width:0;min-height:44px;text-align:center}
+.brand-liserelle .swatch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.brand-liserelle .fabric-swatch{display:block;width:100%;height:2.7rem;border:1px solid #dfd3d4;border-radius:3px;background:repeating-linear-gradient(90deg,#f9f4ed 0 9px,var(--swatch) 9px 18px);box-shadow:inset 0 0 12px #fff3;transition:box-shadow .16s ease,transform .16s ease,border-color .16s ease}
+.brand-liserelle .fabric-option input:checked+.fabric-swatch{border-color:var(--accent);box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--accent)}
+.brand-liserelle .swatch input:focus-visible+span{outline:2px solid var(--focus);outline-offset:5px}
+.brand-liserelle .swatch-text{font-size:.78rem;color:#65545c;font-weight:500;line-height:1.3;margin-top:.17rem}
+.brand-liserelle .swatch input:checked~.swatch-text{font-weight:650;color:var(--accent)}
+.brand-liserelle .name-field input{width:100%;border:1px solid #cdbdc2;border-radius:2px;min-height:3.1rem;padding:.72rem .95rem;font-size:1.15rem;background:#fffdfa;transition:border-color .15s,box-shadow .15s;color:var(--ink)}
+.brand-liserelle .name-field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #caa3ae44}
+.brand-liserelle .name-field input[aria-invalid=true]{border-color:#a33843}
+.brand-liserelle .field-help,.brand-liserelle .field-error{font-size:.78rem;line-height:1.45;color:#79646c;margin:.48rem 0 0}
+.brand-liserelle .field-error{color:#a33141;font-weight:550}
+.brand-liserelle .field-error[hidden]{display:none}
+.brand-liserelle .thread-swatches{grid-template-columns:repeat(4,minmax(0,1fr));max-width:26rem}
+.brand-liserelle .thread-option{min-height:3.25rem}
+.brand-liserelle .thread-swatch{display:block;width:2.1rem;height:2.1rem;border-radius:50%;background:repeating-linear-gradient(100deg,#ffffff12 0 1px,transparent 1px 3px),var(--swatch);border:1px solid #bcaeaa;box-shadow:inset 0 -2px 6px #0000000e;transition:box-shadow .15s}
+.brand-liserelle .thread-option input:checked+.thread-swatch{border-color:#6b414d;box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--accent)}
+.brand-liserelle .order-main{display:flex;justify-content:space-between;gap:1rem;align-items:end;border-top:1px solid var(--line);padding-top:1.13rem;margin-top:1.2rem;margin-bottom:1rem}
+.brand-liserelle .quantity-field>label,.brand-liserelle .total-field>span{display:block;font-size:.88rem;font-weight:550;margin-bottom:.45rem}
+.brand-liserelle .stepper{display:flex;align-items:center;border:1px solid #d2c3c6;border-radius:2px;background:#fffdfa}
+.brand-liserelle .stepper button{border:0;background:transparent;display:grid;place-items:center;min-height:43px;min-width:43px;font-size:1.2rem;line-height:1}
+.brand-liserelle .stepper input{border:0;background:transparent;text-align:center;width:2rem;padding:0;min-height:43px;appearance:textfield;-moz-appearance:textfield}
+.brand-liserelle .stepper input::-webkit-outer-spin-button,.brand-liserelle .stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.brand-liserelle .stepper button:hover:not(:disabled){background:#f0e4e6}
+.brand-liserelle .total-field{text-align:right}
+.brand-liserelle .total-field>span{color:var(--muted)}
+.brand-liserelle .total-field strong{display:block;font-size:1.3rem;line-height:1.3;font-weight:600;white-space:nowrap;letter-spacing:-.025em}
+.brand-liserelle .add-button{width:100%;background:var(--accent);border:1px solid var(--accent);border-radius:3px;min-height:3.25rem;display:flex;align-items:center;justify-content:center;gap:.65rem;color:#fff9f9;font-weight:600;font-size:1rem;padding:.85rem 1rem;letter-spacing:.01em;transition:background .15s}
+.brand-liserelle .add-button:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
+.brand-liserelle .add-button:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+.brand-liserelle .form-footer{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-top:.4rem;color:var(--muted);font-size:.8rem}
+.brand-liserelle .form-footer button,.brand-liserelle .cart-line-actions button{border:0;padding:.6rem 0;background:transparent;color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:.2em;min-height:44px;font-size:.83rem}
+.brand-liserelle .atelier-note{border-top:1px solid var(--line);padding:3.1rem 4.7rem 2.75rem;display:grid;grid-template-columns:1fr 1.3fr;gap:3rem}
+.brand-liserelle .note-head h2{font:400 clamp(1.95rem,2.65vw,2.8rem)/1.12 var(--serif);letter-spacing:-.03em;max-width:22rem;margin:0}
+.brand-liserelle .note-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;align-content:center}
+.brand-liserelle .note-details article h3{margin:0 0 .52rem;font-size:.95rem;font-weight:650;color:#47343d}
+.brand-liserelle .note-details article p{margin:0;font-size:.92rem;color:var(--muted);line-height:1.6}
+.brand-liserelle .demo-note{margin:0 4.7rem 2.15rem;border-top:1px solid var(--line);padding:1.65rem 0 .5rem;display:flex;align-items:baseline;gap:1rem;color:var(--muted)}
+.brand-liserelle .demo-pill{font-size:.7rem;letter-spacing:.13em;font-weight:700;color:var(--accent);white-space:nowrap}
+.brand-liserelle .demo-note p{font-size:.84rem;margin:0;max-width:52rem}
+.brand-liserelle .footer{margin:auto;max-width:1390px;padding:1.25rem 4.7rem 1.65rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:1.2rem;align-items:center;color:var(--muted)}
+.brand-liserelle .footer>div{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;font-size:.8rem}
+.brand-liserelle .footer-brand{letter-spacing:.14em;font:500 1.09rem var(--serif);color:var(--ink)}
+.brand-liserelle .footer p{font-size:.8rem;margin:0}
+.brand-liserelle .cart-dialog{border:0;margin:0 0 0 auto;inset:0 0 0 auto;width:min(100%,31rem);max-width:100%;height:100%;height:100dvh;max-height:100dvh;background:var(--bg);color:var(--ink);padding:0;box-shadow:-12px 0 60px #2e182c24}
+.brand-liserelle .cart-dialog::backdrop{background:#36272fa0;backdrop-filter:blur(3px)}
+.brand-liserelle .cart-dialog[open]{animation:liserelle-slide-in .22s ease-out}
+@keyframes liserelle-slide-in{from{transform:translateX(100%)}to{transform:none}}
+.brand-liserelle .cart-layout{padding:1.8rem 1.55rem 1.35rem;min-height:100%;display:flex;flex-direction:column}
+.brand-liserelle .cart-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.brand-liserelle .cart-head .eyebrow{font-size:.73rem;margin-bottom:.45rem}
+.brand-liserelle .cart-head h2{font:400 2.65rem/1.05 var(--serif);letter-spacing:-.045em;margin:0}
+.brand-liserelle .icon-close{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;display:grid;place-items:center;font-size:1.65rem;line-height:1;flex-shrink:0}
+.brand-liserelle .icon-close:hover{background:#f0e2e4}
+.brand-liserelle .cart-subtitle{margin:.75rem 0 1.2rem;color:var(--muted);font-size:.9rem}
+.brand-liserelle .cart-items{display:flex;flex-direction:column;gap:1rem;flex:1}
+.brand-liserelle .cart-empty{display:flex;flex-direction:column;gap:.55rem;justify-content:center;align-items:center;text-align:center;min-height:43vh;padding:1.2rem}
+.brand-liserelle .cart-empty h3{font:400 1.7rem/1.1 var(--serif);margin:0}
+.brand-liserelle .cart-empty p{color:var(--muted);margin:0;max-width:20rem}
+.brand-liserelle .cart-line{border-top:1px solid var(--line);padding-top:1rem;display:grid;grid-template-columns:95px minmax(0,1fr) auto;gap:.8rem;align-items:start}
+.brand-liserelle .cart-thumb{aspect-ratio:1/1;position:relative;background:repeating-linear-gradient(90deg,#fbf2e6 0 9px,var(--mini-fabric,#e7b6be) 9px 18px);border:1px solid #e0d1d2;border-radius:3px;overflow:hidden}
+.brand-liserelle .cart-thumb-image{height:100%;width:100%;object-fit:cover;display:block}
+.brand-liserelle .cart-mini-name{position:absolute;top:var(--mini-y,55%);left:50%;transform:translate(-50%,-50%);white-space:nowrap;font:.85rem var(--serif);font-style:italic;color:var(--mini-thread,#7e3546);text-shadow:0 1px 1px #fff8}
+.brand-liserelle .cart-detail h3{font-size:1rem;margin:0 0 .3rem;overflow-wrap:anywhere}
+.brand-liserelle .cart-line-options,.brand-liserelle .cart-line-qty{font-size:.8rem;color:var(--muted);margin:0 0 .25rem;line-height:1.4}
+.brand-liserelle .cart-line-actions{display:flex;gap:.8rem;flex-wrap:wrap}
+.brand-liserelle .cart-line-total{font-size:.96rem;white-space:nowrap;letter-spacing:-.02em}
+.brand-liserelle .cart-foot{border-top:1px solid var(--line);margin-top:1.25rem;padding-top:1rem}
+.brand-liserelle .cart-total{display:flex;justify-content:space-between;gap:.8rem;align-items:center;margin-bottom:1rem;font-weight:600}
+.brand-liserelle .cart-total strong{font-size:1.25rem;white-space:nowrap}
+.brand-liserelle .cart-disclaimer{font-size:.82rem;text-align:center;color:var(--muted);margin:.8rem 0 0}
+@media(min-width:1200px){.brand-liserelle .product-grid{padding-top:3.4rem}}
+@media(max-width:1100px){
+  .brand-liserelle .masthead-inner,.brand-liserelle .product-grid,.brand-liserelle .atelier-note,.brand-liserelle .footer{padding-left:2.4rem;padding-right:2.4rem}
+  .brand-liserelle .demo-note{margin-left:2.4rem;margin-right:2.4rem}
+  .brand-liserelle .product-grid{gap:1rem 2.6rem;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+  .brand-liserelle .edition{display:none}
+}
+@media(max-width:760px){
+  .brand-liserelle .masthead-inner{padding:1rem 1.2rem;gap:.8rem}
+  .brand-liserelle .brand{font-size:1.55rem;letter-spacing:.11em}
+  .brand-liserelle .brand span{font-size:.62rem;letter-spacing:.09em;margin-top:.42rem}
+  .brand-liserelle .product-grid{grid-template-columns:1fr;grid-template-areas:"intro" "visual" "config";row-gap:1.45rem;padding:1.7rem 1.2rem 2.2rem}
+  .brand-liserelle .product-intro{padding:0}
+  .brand-liserelle h1{font-size:clamp(2.55rem,9.3vw,3.8rem);line-height:1.02;margin-bottom:.9rem}
+  .brand-liserelle .lede{max-width:100%}
+  .brand-liserelle .price-line{margin-bottom:.55rem}
+  .brand-liserelle .product-visual{position:relative;top:0;}
+  .brand-liserelle .customiser{padding-top:1.2rem;border-top:1px solid var(--line)}
+  .brand-liserelle .preview-mark{top:.75rem;left:.75rem;font-size:.63rem}
+  .brand-liserelle .stage-label{bottom:.7rem;left:.7rem;font-size:.75rem}
+  .brand-liserelle .caption{font-size:.77rem;margin-top:.55rem;display:block}
+  .brand-liserelle .caption span{display:block;text-align:left!important}
+  .brand-liserelle .visual-footer{display:none}
+  .brand-liserelle .swatches{max-width:none;gap:.8rem}
+  .brand-liserelle .thread-swatches{max-width:23rem}
+  .brand-liserelle .field{margin-bottom:1.45rem}
+  .brand-liserelle .swatch-text{font-size:.79rem}
+  .brand-liserelle .atelier-note{padding:2rem 1.2rem 1.85rem;display:block}
+  .brand-liserelle .note-head h2{max-width:none}
+  .brand-liserelle .note-details{grid-template-columns:1fr;gap:1.25rem;margin-top:1.55rem}
+  .brand-liserelle .note-details article{border-top:1px solid var(--line);padding-top:1rem}
+  .brand-liserelle .note-details article p{font-size:.94rem}
+  .brand-liserelle .demo-note{margin:0 1.2rem 1.7rem;display:block;padding-top:1.1rem}
+  .brand-liserelle .demo-pill{display:block;margin-bottom:.45rem}
+  .brand-liserelle .footer{padding:1.1rem 1.2rem 1.4rem;display:block}
+  .brand-liserelle .footer p{margin-top:.75rem}
+}
+@media(max-width:375px){
+  .brand-liserelle .bag-toggle>span{font-size:0}
+  .brand-liserelle .bag-count{font-size:.8rem;margin-left:0}
+  .brand-liserelle .product-grid{padding-inline:1rem}
+  .brand-liserelle .swatches{gap:.65rem}
+  .brand-liserelle .swatch-text{font-size:.72rem}
+  .brand-liserelle .form-footer{align-items:flex-start}
+  .brand-liserelle .form-footer span{padding-top:.6rem}
+}
+@media(prefers-reduced-motion:reduce){.brand-liserelle *,.brand-liserelle *::before,.brand-liserelle *::after{scroll-behavior:auto!important;animation-duration:0s!important;transition-duration:0s!important}}
+@font-face{
+  font-family:"Pacifico";
+  src:url("/liserelle/pacifico.ttf") format("truetype");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+.brand-liserelle .embroidery-layer{font-family:"Pacifico","Apple Chancery",Georgia,serif;font-style:normal;font-weight:400;letter-spacing:0}
+.brand-liserelle .cart-mini-name{font-family:"Pacifico",Georgia,serif;font-size:1.04rem;font-style:normal}
+.brand-liserelle .atelier-note{grid-template-columns:1.1fr 1fr;gap:clamp(2rem,4vw,4.7rem);align-items:center}
+.brand-liserelle .atelier-image{margin:0;min-width:0}
+.brand-liserelle .atelier-image img{display:block;width:100%;height:auto;border-radius:3px;aspect-ratio:3/2;object-fit:cover}
+.brand-liserelle .atelier-image figcaption{font-size:.77rem;color:var(--muted);margin-top:.55rem}
+.brand-liserelle .atelier-copy{padding:.35rem 0}
+.brand-liserelle .note-head h2{max-width:none;margin-bottom:.85rem}
+.brand-liserelle .note-head>p:not(.eyebrow){color:var(--muted);font-size:1rem;margin:0 0 1.25rem}
+.brand-liserelle .note-details{grid-template-columns:1fr;gap:0}
+.brand-liserelle .note-details article{border-top:1px solid var(--line);padding:.68rem 0;display:grid;grid-template-columns:minmax(0,8.5rem) minmax(0,1fr);gap:.9rem;align-items:start}
+.brand-liserelle .note-details article h3{margin:0;font-size:.91rem;line-height:1.5}
+.brand-liserelle .note-details article p{margin:0;font-size:.89rem;line-height:1.5}
+@media(max-width:760px){.brand-liserelle .atelier-copy{padding:.8rem 0 0}.brand-liserelle .atelier-image{margin-bottom:1.2rem}.brand-liserelle .note-details{margin-top:.8rem}.brand-liserelle .note-details article{grid-template-columns:1fr;gap:.22rem;padding:.85rem 0}}
+
+/* Supplier-linked palette: disabled fabric options are visual references only. */
+.brand-liserelle .product-size{font-size:.77rem;letter-spacing:.015em;color:var(--muted);margin:0 0 .65rem}
+.brand-liserelle #fabrics{grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem}
+.brand-liserelle .swatch-text small{font-size:.65rem;display:block;font-weight:400;line-height:1.35}
+.brand-liserelle .fabric-option.unavailable{cursor:not-allowed;opacity:.53}
+.brand-liserelle .fabric-option.unavailable input{cursor:not-allowed}
+.brand-liserelle .fabric-option.unavailable .fabric-swatch{position:relative}
+.brand-liserelle .fabric-option.unavailable .fabric-swatch:after{content:"";position:absolute;inset:calc(50% - .5px) 7%;height:1px;background:#574a4b70;transform:rotate(-25deg)}
+.brand-liserelle .thread-swatches{grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem .4rem;max-width:31rem}
+.brand-liserelle .thread-option{min-height:44px;gap:.12rem}
+.brand-liserelle .thread-swatch{width:1.8rem;height:1.8rem}
+.brand-liserelle .thread-swatches .swatch-text{margin-top:0;font-size:.7rem;font-variant-numeric:tabular-nums}
+.brand-liserelle .supplier-note{font-size:.75rem;line-height:1.4;margin-top:.6rem}
+.brand-liserelle .cart-mini-name{font-size:.8rem;text-shadow:0 1px 1px #392a3155}
+@media(max-width:375px){.brand-liserelle #fabrics{gap:.35rem}.brand-liserelle .thread-swatches{gap:.35rem .2rem}.brand-liserelle .thread-swatch{width:1.6rem;height:1.6rem}.brand-liserelle .swatch-text small{font-size:.6rem}}
+
+.brand-liserelle{--page:#fbf8f6;--surface:#eee5df;--display:var(--serif);--inverse:#fff9f9}
+.brand-liserelle .bag-count{height:auto;width:auto;border:0;display:inline-block}
+.brand-liserelle .primary-button{white-space:normal;border-radius:3px}
+.brand-liserelle .pouch-photo{opacity:1;object-fit:cover}
+.brand-liserelle .liserelle-preview-status{margin:.65rem 0;color:var(--accent);font-size:.85rem}
+.brand-liserelle .liserelle-edit{display:grid;gap:.45rem;margin-top:.7rem;max-width:22rem}
+.brand-liserelle .liserelle-edit input,.brand-liserelle .liserelle-edit select{border:1px solid var(--line);background:#fffdfa;padding:.5rem;min-height:44px;width:100%}
+.brand-liserelle .liserelle-edit button{min-height:44px}
+.brand-liserelle .cart-row .personalization-details{margin:.4rem 0;color:var(--accent);font-size:.85rem;overflow-wrap:anywhere}

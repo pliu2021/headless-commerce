@@ -13,7 +13,15 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`. Use `/orvel` or `/veyrun`; each includes home, collection, product, bag, guest checkout, and private order confirmation. Click **Use demo details** at checkout to avoid entering any actual personal details. Choose a Medusa shipping method and confirm the explicit simulated-order checkbox. There is no card UI, Stripe account, real payment provider, shipment or production transaction.
+Open `http://localhost:3000`. Use `/orvel` or `/veyrun`; each includes home, collection, product, bag, guest checkout, and private order confirmation. Click **Use demo details** at checkout to avoid entering any actual personal details. Choose a Medusa shipping method and confirm the explicit simulated-order checkbox. By default checkout uses only the Medusa system provider; there is no card UI, real charge, shipment or production transaction.
+
+## Optional PayPal test checkout
+
+Leave `PAYPAL_SANDBOX_MODE=off` unless testing. Match the backend's explicit `mock` or `sandbox` setting and restart the storefront. In local mock mode, use the backend-provided simulator at `http://127.0.0.1:9100` (`PAYPAL_MOCK_PORT` defaults to 9100). The simulator is not PayPal. In official sandbox mode the backend needs separately authorized **sandbox-only** credentials; never place them in storefront environment variables or browser code.
+
+At review, choose the clearly labeled PayPal **local simulator** or **sandbox test**, confirm the simulation checkbox, then approve or cancel using the dedicated test flow. Use only a PayPal sandbox buyer identity for official sandbox tests, never a real login. The BFF creates the Medusa-managed payment collection/session from the current bag and checks the approval destination against the exact loopback or PayPal sandbox endpoint. The callback page's same-origin POST must match a signed, brand-specific approval cookie and the server-owned payment-session token. The backend verifies approval, amount, currency and status; URL parameters alone cannot approve a payment. Cancel clears only the signed browser state (an unapproved remote order is abandoned, not completed), and a fresh start replaces that session. No real money is charged or shipping triggered.
+
+Run the optional browser cases from the project root using the **local mock runtime**: `PAYPAL_SANDBOX_MODE=mock npm run test:e2e -- tests/paypal-browser.spec.ts`. They refuse nonlocal HTTP test endpoints and skip unless explicitly enabled. Actual sandbox credentials, PayPal approval and authenticated webhook integration require separate sandbox verification; mock browser results are not proof of those services.
 
 ## Architecture / extension
 
@@ -35,6 +43,6 @@ NEXT_TELEMETRY_DISABLED=1 npm run build
 npm run start
 ```
 
-Root project contains combined backend and browser E2E tests. Storefront's unit tests verify HMAC session scope, forge/tamper/expiry rejection, Medusa pricing/inventory interpretation, and safe JSON-LD script escaping.
+Root project contains combined backend and browser E2E tests. Storefront's unit tests verify HMAC session scope, forge/tamper/expiry rejection, Medusa pricing/inventory interpretation, safe JSON-LD script escaping, and strict PayPal sandbox redirect validation.
 
 For deployment, `next.config.ts` sets standalone output. Copy the application `public/` and `.next/static/` to matching directories inside the standalone runtime before starting its generated `server.js` or run from the full application's dependencies with `npm run start`. See root Compose for complete configuration.

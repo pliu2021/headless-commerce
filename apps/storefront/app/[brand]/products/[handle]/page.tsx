@@ -6,6 +6,7 @@ import {productByHandle} from "@/lib/medusa";
 import type {Product} from "@/lib/types";
 import {safeJsonLd,minPrice,available} from "@/lib/format";
 import {ProductArt} from "@/components/catalog";
+import {LiserelleStudio} from "@/components/liserelle-studio";
 import {ProductBuy} from "@/components/product-buy";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{brand:string;handle:string}>}):Promise<Metadata>{
@@ -27,6 +28,7 @@ export default async function ProductPage({params}:{params:Promise<{brand:string
   {"@type":"ListItem",position:3,name:product?.title||v.name,item:site+"/"+brand+"/products/"+handle}
  ]};
  const jsonLd=product&&{"@context":"https://schema.org","@type":"Product",name:product.title,description:product.description||v.short,image:site+v.art,brand:{"@type":"Brand",name:b.name},...(price!==null?{offers:{"@type":"Offer",price:price,priceCurrency:"EUR",url:site+`/${brand}/products/${handle}`,availability:product.variants?.some(available)?"https://schema.org/InStock":"https://schema.org/OutOfStock"}}:{})};
+ if(brand==="liserelle")return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(breadcrumbLd)}}/>{jsonLd&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(jsonLd)}}/>}<LiserelleStudio product={product} error={error}/></>;
  return <div className="detail-page">
    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(breadcrumbLd)}}/>
    {jsonLd&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(jsonLd)}}/>}
